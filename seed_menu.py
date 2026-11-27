@@ -2,7 +2,6 @@ import os
 import sqlite3
 from main import DB_PATH, init_db
 
-init_db()
 
 FULL_PARADISE_MENU = [
     # 1. Entrées Froides (6)
