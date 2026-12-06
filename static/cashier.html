@@ -1904,11 +1904,15 @@
         status: "preparing"
       };
 
-      const res = await fetch("/api/orders", {
+      const res = await staffFetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
+      if (!res.ok) {
+        showToast("⛔ Commande refusée : clé personnel invalide");
+        return;
+      }
       const created = await res.json();
 
       openReceiptModal({
@@ -1925,6 +1929,23 @@
       showToast(`✅ Commande #${created.order_id} enregistrée !`);
     }
 
+    // Staff-authenticated requests: the server only accepts cashier orders that carry the
+    // staff key (PARADISE_STAFF_KEY / table_secrets.json), so customers cannot spoof tables.
+    async function staffFetch(url, opts = {}) {
+      const send = key => fetch(url, { ...opts, headers: { ...(opts.headers || {}), "X-Staff-Key": key } });
+      let key = localStorage.getItem("paradise_staff_key") || "";
+      let res = await send(key);
+      if (res.status === 403) {
+        const entered = window.prompt("Clé personnel (staff key) :");
+        if (entered && entered.trim()) {
+          key = entered.trim();
+          res = await send(key);
+          if (res.ok) localStorage.setItem("paradise_staff_key", key);
+        }
+      }
+      return res;
+    }
+
     function openReceiptModal(receipt) {
       const area = document.getElementById("receiptPrintArea");
       const channelText = receipt.table_number === 0 ? "COMPTOIR / EMPORTER" : `TABLE N° ${String(receipt.table_number).padStart(2, "0")}`;
@@ -1934,6 +1955,7 @@
 
       area.innerHTML = `
         <div style="text-align:center; border-bottom:1px dashed #333; padding-bottom:8px; margin-bottom:8px;">
+          <img src="/static/crest.svg" alt="" style="width:54px; height:auto; display:block; margin:0 auto 4px;" />
           <strong style="font-size:15px;">PARADISE RESTAURANT</strong><br/>
           <span>Tlemcen • Tél: 054123455</span><br/>
           <span>Ticket #${receipt.id} — ${channelText}</span><br/>

@@ -2,4 +2,12 @@ __pycache__/
 *.pyc
 *.db
 *.png
+!paradise_icon.png
 .env
+
+# Secrets & signed table links — the GitHub repo is public, never commit these.
+table_secrets.json
+table_secrets.json.tmp
+qr_codes/
+paradise_qr_codes.pdf
+paradise_qr_codes.html

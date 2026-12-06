@@ -1,16 +1,21 @@
+import json
 import os
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Optional
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+import table_security as ts
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "paradise_v2.db")
+DB_PATH = os.environ.get("PARADISE_DB_PATH", os.path.join(BASE_DIR, "paradise_v2.db"))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
+TABLE_CONTEXT_MARKER = "window.PARADISE_TABLE = null; /*__PARADISE_TABLE__*/"
+WAITER_CALL_COOLDOWN_S = 30
 
 app = FastAPI(title="PARADISE Restaurant — Customer & Cashier POS API")
 
@@ -146,6 +151,12 @@ class OrderCreate(BaseModel):
     order_type: Optional[str] = None
     payment_method: Optional[str] = "cash"
     status: Optional[str] = None
+    token: Optional[str] = None
+
+
+class WaiterCall(BaseModel):
+    table_number: int
+    token: str
 
 
 class StatusUpdate(BaseModel):
@@ -194,9 +205,65 @@ class StockAdjust(BaseModel):
 
 # ---------- HTML Pages ----------
 
+PRIVATE_PAGE_HEADERS = {
+    "Cache-Control": "no-store",
+    "Referrer-Policy": "no-referrer",
+    "X-Robots-Tag": "noindex, nofollow",
+}
+
+
+def _read_static(name: str) -> str:
+    with open(os.path.join(STATIC_DIR, name), "r", encoding="utf-8") as f:
+        return f.read()
+
+
+def _customer_page(table_ctx: Optional[dict]) -> HTMLResponse:
+    html = _read_static("customer.html")
+    if table_ctx is not None:
+        html = html.replace(TABLE_CONTEXT_MARKER, f"window.PARADISE_TABLE = {json.dumps(table_ctx)};", 1)
+    return HTMLResponse(html, headers=PRIVATE_PAGE_HEADERS)
+
+
+def _locked_page() -> HTMLResponse:
+    return HTMLResponse(_read_static("locked.html"), status_code=403, headers=PRIVATE_PAGE_HEADERS)
+
+
+def _parse_table(raw) -> Optional[int]:
+    raw = str(raw).strip()
+    if not raw.isdigit() or len(raw) > 3:
+        return None
+    n = int(raw)
+    return n if ts.is_valid_table(n) else None
+
+
+def _require_table_token(table_number: int, token: Optional[str]) -> None:
+    if not ts.verify(table_number, token):
+        raise HTTPException(status_code=403, detail="table_token_invalid")
+
+
+def _require_staff(key: Optional[str]) -> None:
+    if not ts.verify_staff(key):
+        raise HTTPException(status_code=403, detail="staff_key_invalid")
+
+
 @app.get("/")
 def serve_customer():
-    return FileResponse(os.path.join(STATIC_DIR, "customer.html"))
+    # Browse-only menu: ordering requires a signed /table/N/<token> URL.
+    return _customer_page(None)
+
+
+@app.get("/table/{table_number}/{token}")
+def serve_table(table_number: str, token: str):
+    n = _parse_table(table_number)
+    if n is None or not ts.verify(n, token):
+        return _locked_page()
+    return _customer_page({"number": n, "token": token.strip().lower()})
+
+
+@app.get("/table/{table_number}")
+@app.get("/table/{table_number}/")
+def serve_table_without_token(table_number: str):
+    return _locked_page()
 
 
 @app.get("/cashier")
@@ -294,25 +361,41 @@ def delete_menu_item(item_id: int):
 # ---------- Orders Endpoints ----------
 
 @app.post("/api/orders")
-def create_order(order: OrderCreate):
+def create_order(order: OrderCreate, x_staff_key: Optional[str] = Header(default=None)):
+    items = (order.items or "").strip()
+    if not items or len(items) > 4000 or len(order.notes or "") > 1000:
+        raise HTTPException(status_code=422, detail="invalid_order")
+    if not (0 <= order.total_price < 10_000_000):
+        raise HTTPException(status_code=422, detail="invalid_total")
+
+    if ts.verify_staff(x_staff_key):
+        # Cashier (web /cashier or desktop POS): any channel, any table.
+        inferred_type = order.order_type or ("comptoir" if order.table_number == 0 else "qr_table")
+        initial_status = order.status or ("preparing" if inferred_type == "comptoir" else "pending")
+        payment_method = order.payment_method or "cash"
+    else:
+        # Customer: the (table_number, token) pair must match the signed QR code.
+        _require_table_token(order.table_number, order.token)
+        inferred_type = "qr_table"
+        initial_status = "pending"
+        payment_method = "cash"
+
     conn = get_db()
     cur = conn.cursor()
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    inferred_type = order.order_type or ("comptoir" if order.table_number == 0 else "qr_table")
-    initial_status = order.status or ("preparing" if inferred_type == "comptoir" else "pending")
 
     cur.execute(
         """INSERT INTO orders (table_number, items, total_price, notes, status, created_at, order_type, payment_method)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
         (
             order.table_number,
-            order.items,
+            items,
             order.total_price,
             order.notes or "",
             initial_status,
             now,
             inferred_type,
-            order.payment_method or "cash",
+            payment_method,
         ),
     )
     order_id = cur.lastrowid
@@ -335,7 +418,8 @@ def list_all_orders():
 
 
 @app.get("/api/orders/table/{table_number}")
-def get_table_orders(table_number: int):
+def get_table_orders(table_number: int, token: Optional[str] = None):
+    _require_table_token(table_number, token)
     conn = get_db()
     rows = conn.execute(
         "SELECT * FROM orders WHERE table_number = ? ORDER BY id DESC LIMIT 10",
@@ -470,13 +554,28 @@ def delete_stock_item(stock_id: int):
 
 # ---------- Waiter Alerts Endpoints ----------
 
-@app.post("/api/tables/call/{table_number}")
-def call_waiter(table_number: int):
+@app.post("/api/call-waiter")
+def call_waiter(payload: WaiterCall):
+    _require_table_token(payload.table_number, payload.token)
+    n = payload.table_number
+    now_dt = datetime.now()
+    now = now_dt.strftime("%Y-%m-%d %H:%M:%S")
     conn = get_db()
-    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    recent = conn.execute(
+        "SELECT created_at FROM table_alerts WHERE table_number = ? AND resolved = 0 ORDER BY id DESC LIMIT 1",
+        (n,),
+    ).fetchone()
+    if recent:
+        try:
+            last = datetime.strptime(recent["created_at"], "%Y-%m-%d %H:%M:%S")
+            if now_dt - last < timedelta(seconds=WAITER_CALL_COOLDOWN_S):
+                conn.close()
+                return {"status": "ok", "deduplicated": True}
+        except ValueError:
+            pass
     conn.execute(
         "INSERT INTO table_alerts (table_number, message, resolved, created_at) VALUES (?, ?, 0, ?)",
-        (table_number, f"Table {table_number} demande un serveur", now),
+        (n, f"Table {n} demande un serveur", now),
     )
     conn.commit()
     conn.close()
@@ -500,3 +599,32 @@ def resolve_alert(alert_id: int):
     conn.commit()
     conn.close()
     return {"status": "ok", "resolved_id": alert_id}
+
+
+# ---------- Staff: signed table QR management ----------
+
+def _table_info(n: int) -> dict:
+    return {
+        "table": n,
+        "version": ts.table_version(n),
+        "path": ts.table_path(n),
+        "url": ts.table_url(n),
+    }
+
+
+@app.get("/api/admin/tables")
+def list_table_links(x_staff_key: Optional[str] = Header(default=None)):
+    _require_staff(x_staff_key)
+    return {
+        "tables": [_table_info(n) for n in range(ts.TABLE_MIN, ts.TABLE_MAX + 1)],
+        "versions_env": ts.versions_env_string(),
+    }
+
+
+@app.post("/api/admin/tables/{table_number}/regenerate")
+def regenerate_table(table_number: int, x_staff_key: Optional[str] = Header(default=None)):
+    _require_staff(x_staff_key)
+    if not ts.is_valid_table(table_number):
+        raise HTTPException(status_code=404, detail="table_not_found")
+    ts.rotate(table_number)
+    return {**_table_info(table_number), "versions_env": ts.versions_env_string()}

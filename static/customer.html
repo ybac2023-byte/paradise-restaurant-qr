@@ -1,27 +1,45 @@
-
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PARADISE RESTAURANT — Expérience & Carte</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e1513" />
+  <meta name="referrer" content="no-referrer" />
+  <link rel="icon" type="image/svg+xml" href="/static/crest.svg" />
+  <title>PARADISE — Restaurant · Tlemcen</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
+    /* ============================================================
+       BRAND TOKENS — obsidian-emerald · brushed champagne gold · cream
+       ============================================================ */
     :root {
-      --sage-deep: #182220;
-      --sage-mid: #2b3b37;
-      --sage-soft: #3a4e49;
-      --brass: #b8924a;
-      --brass-light: #d4b06a;
-      --brass-glow: rgba(212, 176, 106, 0.42);
-
-      --cat-accent: #2b3b37;
-      --cat-accent-2: #b8924a;
-      --cat-ink: #182220;
-      --cat-muted: #4a5a55;
-      --cat-card: rgba(255, 255, 255, 0.80);
-      --cat-border: rgba(43, 59, 55, 0.16);
+      --obsidian: #0e1513;
+      --obsidian-15: #141e1b;
+      --obsidian-2: #182420;
+      --gold-2: #ebd094;
+      --emerald: #1f3a31;
+      --emerald-soft: #2c4d42;
+      --gold: #d4b06a;
+      --gold-deep: #9c7a38;
+      --gold-pale: #f3dfa6;
+      --cream: #f4f1ea;
+      --cream-dim: rgba(244, 241, 234, 0.70);
+      --cream-faint: rgba(244, 241, 234, 0.45);
+      --hairline: rgba(212, 176, 106, 0.24);
+      --gold-grad: linear-gradient(135deg, #f3dfa6 0%, #d4b06a 30%, #a8833f 58%, #e6c983 80%, #b8924a 100%);
+      --cat-accent: #d4b06a;
+      --cat-glow: rgba(212, 176, 106, 0.30);
+      --header-h: 62px;
+      --font-display: 'Cinzel', Georgia, serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    html[lang="ar"] {
+      --font-display: 'Amiri', 'Cinzel', serif;
+      --font-serif: 'Amiri', Georgia, serif;
+      --font-ui: 'Tajawal', system-ui, sans-serif;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -29,96 +47,139 @@
       margin: 0;
       padding: 0;
       min-height: 100vh;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background: #141d1b;
-      color: var(--cat-ink);
+      font-family: var(--font-ui);
+      background: var(--obsidian);
+      color: var(--cream);
       overflow-x: hidden;
     }
+    body.intro-lock { overflow: hidden; }
+    button { font-family: inherit; }
+    .flip { display: inline-block; }
+    [dir="rtl"] .flip { transform: scaleX(-1); }
 
     /* ============================================================
-       TOP QUICK-ACTION BAR (Phone, GPS, TikTok, Instagram)
+       CINEMATIC ENTRANCE (on load)
        ============================================================ */
-    .social-action-strip {
+    #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      width: 100%;
-      max-width: 760px;
-      margin: 0 auto;
+      background: radial-gradient(circle at 50% 44%, #1c342c 0%, #111c19 42%, #0a100e 100%);
+      overflow: hidden;
+      cursor: pointer;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
     }
-    .quick-link-btn {
-      display: inline-flex;
+    #intro.leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+    .intro-glow {
+      position: absolute;
+      width: 120vmax;
+      height: 120vmax;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212, 176, 106, 0.22) 0%, rgba(212, 176, 106, 0.06) 28%, transparent 55%);
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    .intro-rays {
+      position: absolute;
+      width: 160vmax;
+      height: 160vmax;
+      background: repeating-conic-gradient(from 0deg, rgba(212, 176, 106, 0.075) 0deg 1.4deg, transparent 1.4deg 15deg);
+      -webkit-mask: radial-gradient(circle, #000 0%, transparent 46%);
+              mask: radial-gradient(circle, #000 0%, transparent 46%);
+      opacity: 0;
+    }
+    .intro-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      text-decoration: none;
-      border: 1px solid rgba(212, 176, 106, 0.55);
-      background: rgba(24, 34, 32, 0.82);
-      color: #f9f7f2;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
-      transition: transform 0.18s ease, background 0.18s ease;
+      gap: 18px;
+      transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .quick-link-btn:active { transform: scale(0.95); }
-    .quick-link-btn.call-btn {
-      background: linear-gradient(135deg, #2b3b37 0%, #182220 100%);
-      border-color: var(--brass-light);
-      color: #f7dfa6;
+    #intro.leaving .intro-stage { transform: scale(1.07); }
+    .intro-crest { width: min(46vw, 190px); }
+    .intro-wordmark {
+      width: min(78vw, 360px);
+      opacity: 0;
+      transform: translateY(10px) scale(1.05);
+      filter: blur(7px);
     }
-    .quick-link-btn.gps-btn {
-      background: rgba(255, 255, 255, 0.92);
-      color: #182220;
-      border-color: rgba(43, 59, 55, 0.25);
+    .intro-sub {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 19px;
+      color: var(--cream-dim);
+      opacity: 0;
+      letter-spacing: 0.02em;
     }
-    .quick-link-btn svg {
-      width: 14px;
-      height: 14px;
-      flex-shrink: 0;
+    .intro-skip {
+      position: absolute;
+      bottom: max(26px, env(safe-area-inset-bottom));
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(212, 176, 106, 0.55);
+      opacity: 0;
     }
+    /* Line-drawing + fills only animate inside the intro copy of the crest */
+    #intro .cr-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    #intro .cr-fill { opacity: 0; }
+    #intro .cr-pop { transform-box: fill-box; transform-origin: center; transform: scale(0.2) rotate(-45deg); }
+    /* 1.5 s gold-stroke crest reveal */
+    #intro.play .intro-glow { animation: introGlow 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    #intro.play .intro-rays { animation: introRays 2s ease-out forwards, spin 40s linear infinite; }
+    #intro.play .cr-line { animation: drawLine 0.8s cubic-bezier(0.65, 0, 0.35, 1) forwards; animation-delay: var(--d, 0s); }
+    #intro.play .cr-fill { animation: fadeIn 0.45s ease forwards; animation-delay: var(--d, 0s); }
+    #intro.play .cr-pop { animation: starPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; animation-delay: var(--d, 0s); }
+    #intro.play .cr-shine { animation: shineSweep 0.6s cubic-bezier(0.45, 0, 0.2, 1) 0.85s forwards; }
+    #intro.play .intro-wordmark { animation: wordmarkIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards; }
+    #intro.play .intro-sub { animation: fadeIn 0.5s ease 0.9s forwards; }
+    #intro.play .intro-skip { animation: fadeIn 0.4s ease 0.3s forwards; }
+    @keyframes introGlow { to { opacity: 1; transform: scale(1); } }
+    @keyframes introRays { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0.55; } }
+    @keyframes drawLine { to { stroke-dashoffset: 0; } }
+    @keyframes fadeIn { to { opacity: 1; } }
+    @keyframes starPop { to { opacity: 1; transform: scale(1) rotate(0deg); } }
+    @keyframes wordmarkIn { to { opacity: 1; transform: none; filter: blur(0); } }
+    @keyframes spin { to { rotate: 360deg; } }
+    @keyframes shineSweep { from { transform: translateX(0); } to { transform: translateX(360px); } }
 
     /* ============================================================
-       VIVID MULTI-LAYERED LIVING BACKGROUND
+       LIVING BACKGROUND
        ============================================================ */
-    #living-backdrop {
+    #backdrop {
       position: fixed;
       inset: 0;
       z-index: 0;
-      background: radial-gradient(circle at 20% 15%, #374c46 0%, #1d2926 52%, #101715 100%);
-      transition: background 0.85s ease;
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(44, 77, 66, 0.55) 0%, transparent 55%),
+        radial-gradient(circle at 50% 120%, rgba(31, 58, 49, 0.6) 0%, transparent 50%),
+        linear-gradient(180deg, #121c19 0%, #0e1513 55%, #0b110f 100%);
     }
     .bg-orb {
       position: fixed;
       border-radius: 50%;
-      filter: blur(55px);
-      opacity: 0.55;
+      filter: blur(70px);
+      opacity: 0.6;
       pointer-events: none;
       z-index: 1;
-      transition: background 0.85s ease;
+      transition: background 0.9s ease;
     }
     .bg-orb-1 {
-      width: 340px; height: 340px; top: -60px; right: -70px;
-      background: rgba(212, 176, 106, 0.42);
-      animation: orbDrift1 14s ease-in-out infinite alternate;
+      width: 360px; height: 360px; top: -90px; inset-inline-end: -110px;
+      background: rgba(212, 176, 106, 0.22);
+      animation: orbDrift1 16s ease-in-out infinite alternate;
     }
     .bg-orb-2 {
-      width: 380px; height: 380px; bottom: -80px; left: -90px;
-      background: rgba(62, 110, 96, 0.45);
-      animation: orbDrift2 18s ease-in-out infinite alternate;
+      width: 420px; height: 420px; bottom: -140px; inset-inline-start: -140px;
+      background: rgba(46, 110, 88, 0.32);
+      animation: orbDrift2 20s ease-in-out infinite alternate;
     }
-    @keyframes orbDrift1 {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(-45px, 65px) scale(1.18); }
-    }
-    @keyframes orbDrift2 {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(55px, -50px) scale(1.15); }
-    }
+    @keyframes orbDrift1 { to { transform: translate(-40px, 70px) scale(1.15); } }
+    @keyframes orbDrift2 { to { transform: translate(50px, -60px) scale(1.12); } }
     #living-canvas {
       position: fixed;
       inset: 0;
@@ -127,1265 +188,1820 @@
       pointer-events: none;
       z-index: 2;
     }
-    #ambient-scene {
+    .bg-rosette {
       position: fixed;
-      inset: 0;
+      width: 560px;
+      height: 560px;
+      top: 50%;
+      left: 50%;
+      margin: -280px 0 0 -280px;
+      color: var(--gold);
+      opacity: 0.045;
       pointer-events: none;
-      z-index: 3;
-      overflow: hidden;
-    }
-    .scene-crest-spin {
-      position: absolute;
-      right: -75px;
-      bottom: 6%;
-      width: 340px;
-      height: 340px;
-      color: var(--cat-accent);
-      opacity: 0.12;
-      animation: slowSpin 55s linear infinite;
-      transition: color 0.8s ease;
-    }
-    .scene-arch-outline {
-      position: absolute;
-      top: 6%;
-      left: -55px;
-      width: 240px;
-      height: 340px;
-      border: 2px solid var(--cat-accent-2);
-      border-radius: 140px 140px 0 0;
-      opacity: 0.16;
-      animation: breatheArch 9s ease-in-out infinite alternate;
-    }
-    #theme-svg-stage {
-      position: absolute;
-      inset: 0;
-      opacity: 0.22;
-      color: var(--cat-accent);
-      transition: color 0.7s ease;
-    }
-    @keyframes slowSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    @keyframes breatheArch {
-      from { transform: translateY(0) scale(1); opacity: 0.12; }
-      to { transform: translateY(16px) scale(1.04); opacity: 0.24; }
+      z-index: 2;
+      animation: spin 140s linear infinite;
     }
 
     /* ============================================================
-       CINEMATIC TRANSITION OVERLAY
+       FROSTED-GLASS HEADER
+       ============================================================ */
+    .glass-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      height: calc(var(--header-h) + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) 14px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(180deg, rgba(14, 21, 19, 0.72) 0%, rgba(24, 36, 32, 0.52) 100%);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+    .glass-header::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(212, 176, 106, 0.65) 50%, transparent 100%);
+    }
+    .brand-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      color: var(--cream);
+      min-width: 0;
+    }
+    .brand-crest { width: 32px; height: 38px; flex-shrink: 0; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5)); }
+    .brand-crest svg { width: 100%; height: 100%; display: block; }
+    .brand-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.26em;
+      background: var(--gold-grad);
+      -webkit-background-clip: text;
+              background-clip: text;
+      color: transparent;
+      white-space: nowrap;
+    }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .lang-switch {
+      display: flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(14, 21, 19, 0.55);
+      border: 1px solid var(--hairline);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+    .lang-switch button {
+      min-width: 34px;
+      height: 28px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--cream-dim);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .lang-switch button[data-lang="ar"] { font-family: 'Tajawal', sans-serif; font-size: 13px; }
+    .lang-switch button.active {
+      background: var(--gold-grad);
+      color: #2e2208;
+      box-shadow: 0 2px 8px rgba(212, 176, 106, 0.35), inset 0 1px 0 rgba(255, 245, 215, 0.6);
+    }
+    body[data-screen="welcome"] .glass-header .vip-badge { display: none; }
+    @media (max-width: 460px) {
+      body:not([data-screen="welcome"]) .brand-name { display: none; }
+    }
+    @media (max-width: 340px) {
+      .brand-name { display: none; }
+    }
+
+    /* ============================================================
+       ENGRAVED GOLD VIP TABLE BADGE
+       ============================================================ */
+    .vip-badge {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      isolation: isolate;
+      color: #4a3410;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 3px, rgba(70, 48, 12, 0.06) 3px 4px),
+        linear-gradient(160deg, #f4e2ae 0%, #d4b06a 30%, #a8833f 56%, #e6c983 78%, #b8924a 100%);
+      border: 1px solid #f6e4b0;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 250, 230, 0.75),
+        inset 0 -2px 4px rgba(90, 60, 20, 0.45),
+        0 10px 26px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(90, 64, 24, 0.55);
+    }
+    .vip-badge::before {
+      /* engraved inner frame */
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: inherit;
+      border: 1px solid rgba(90, 64, 24, 0.5);
+      box-shadow: 0 1px 0 rgba(255, 240, 200, 0.55), inset 0 1px 0 rgba(255, 240, 200, 0.4);
+      pointer-events: none;
+      z-index: -1;
+    }
+    .vip-badge::after {
+      /* travelling glint */
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 38%, rgba(255, 252, 240, 0.7) 50%, transparent 62%);
+      background-size: 260% 100%;
+      background-position: 160% 0;
+      animation: badgeGlint 6.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes badgeGlint {
+      0%, 62% { background-position: 160% 0; }
+      100% { background-position: -60% 0; }
+    }
+    .vip-badge .engrave {
+      text-shadow: 0 1px 0 rgba(255, 238, 195, 0.75), 0 -1px 0 rgba(70, 48, 12, 0.4);
+    }
+    .vip-tag {
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 700;
+      letter-spacing: 0.42em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .vip-label {
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+    html[lang="ar"] .vip-label { letter-spacing: 0; }
+    .vip-num {
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 700;
+      line-height: 1;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .vip-badge.is-counter .vip-num { display: none; }
+
+    .vip-compact { height: 30px; padding: 0 12px; border-radius: 9px; gap: 7px; }
+    .vip-compact::before { inset: 3px; border-radius: 6px; }
+    .vip-compact .vip-tag { font-size: 8.5px; letter-spacing: 0.24em; }
+    .vip-compact .vip-tag::before, .vip-compact .vip-tag::after { display: none; }
+    .vip-compact .vip-label { font-size: 9.5px; letter-spacing: 0.14em; }
+    .vip-compact .vip-num { font-size: 15px; }
+
+    .vip-large {
+      flex-direction: column;
+      gap: 4px;
+      min-width: 190px;
+      padding: 13px 34px 14px;
+      border-radius: 16px;
+    }
+    .vip-large::before { border-radius: 12px; }
+    .vip-large .vip-tag { font-size: 10px; }
+    .vip-large .vip-tag::before, .vip-large .vip-tag::after {
+      content: "";
+      width: 22px;
+      height: 1px;
+      background: rgba(74, 52, 16, 0.6);
+      box-shadow: 0 1px 0 rgba(255, 238, 195, 0.7);
+    }
+    .vip-large .vip-row { display: flex; align-items: baseline; gap: 12px; }
+    .vip-large .vip-label { font-size: 15px; }
+    .vip-large .vip-num { font-size: 40px; }
+    .vip-badge.is-invalid { filter: saturate(0.55) brightness(0.9); }
+
+    /* ============================================================
+       ORNAMENTS
+       ============================================================ */
+    .gold-rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 12px auto;
+      width: 160px;
+    }
+    .gold-rule::before, .gold-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold));
+    }
+    .gold-rule::after { background: linear-gradient(90deg, var(--gold), transparent); }
+    .gold-rule i {
+      width: 7px; height: 7px;
+      background: var(--gold);
+      transform: rotate(45deg);
+      box-shadow: 0 0 10px rgba(212, 176, 106, 0.6);
+    }
+    .crest-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .wordmark { width: 100%; height: auto; display: block; overflow: visible; }
+
+    /* ============================================================
+       CINEMATIC SCENE TRANSITION
        ============================================================ */
     #cinematic-overlay {
       position: fixed;
       inset: 0;
-      z-index: 9999;
+      z-index: 9000;
       pointer-events: none;
       display: flex;
       align-items: center;
       justify-content: center;
-      opacity: 0;
       visibility: hidden;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
     }
-    #cinematic-overlay.active {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: all;
-    }
+    #cinematic-overlay.active { visibility: visible; pointer-events: all; }
     .cine-door {
       position: absolute;
       top: 0;
       bottom: 0;
       width: 50.5%;
-      background: linear-gradient(165deg, #2b3b37 0%, #141d1b 100%);
-      transition: transform 0.82s cubic-bezier(0.77, 0, 0.175, 1);
-      z-index: 2;
+      background:
+        repeating-linear-gradient(90deg, rgba(212, 176, 106, 0.03) 0 1px, transparent 1px 22px),
+        linear-gradient(165deg, #1f3a31 0%, #0e1513 100%);
+      transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1);
     }
-    .cine-door.left { left: 0; transform: translateX(-102%); }
-    .cine-door.right { right: 0; transform: translateX(102%); }
-    #cinematic-overlay.doors-closed .cine-door.left,
-    #cinematic-overlay.doors-closed .cine-door.right { transform: translateX(0%); }
-
+    .cine-door.left { left: 0; transform: translateX(-102%); border-right: 1px solid rgba(212, 176, 106, 0.55); }
+    .cine-door.right { right: 0; transform: translateX(102%); border-left: 1px solid rgba(212, 176, 106, 0.55); }
+    #cinematic-overlay.doors-closed .cine-door { transform: translateX(0); }
     .cine-center-stage {
       position: relative;
-      z-index: 12;
+      z-index: 5;
       text-align: center;
-      color: #f9f7f2;
       padding: 28px;
       max-width: 440px;
-      transform: scale(0.86);
+      transform: scale(0.88);
       opacity: 0;
-      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
     }
-    #cinematic-overlay.show-emblem .cine-center-stage {
-      transform: scale(1);
-      opacity: 1;
-    }
+    #cinematic-overlay.show-emblem .cine-center-stage { transform: scale(1); opacity: 1; }
     .cine-ring {
-      width: 118px;
-      height: 118px;
+      width: 112px;
+      height: 112px;
       margin: 0 auto 18px;
       border-radius: 50%;
-      border: 2px solid var(--brass-light);
-      background: radial-gradient(circle, #2f413c 0%, #17211f 100%);
+      border: 1.5px solid var(--gold);
+      background: radial-gradient(circle, #2c4d42 0%, #0e1513 100%);
+      color: var(--cat-accent);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 46px var(--brass-glow), 0 14px 32px rgba(0, 0, 0, 0.6);
-      animation: pulseRing 1.4s ease-in-out infinite;
+      box-shadow: 0 0 46px rgba(212, 176, 106, 0.35), 0 14px 32px rgba(0, 0, 0, 0.6), inset 0 0 0 5px rgba(14, 21, 19, 0.8), inset 0 0 0 6px rgba(212, 176, 106, 0.35);
     }
-    @keyframes pulseRing {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.07); }
-    }
-    .cine-kicker {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-      color: var(--brass-light);
-      margin-bottom: 8px;
-    }
-    .cine-title {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      margin: 0 0 8px;
-      color: #ffffff;
-    }
-    .cine-sub {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-style: italic;
-      font-size: 20px;
-      color: #dce4e1;
-      margin: 0;
-    }
-    #cine-fx-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 4;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .cine-spark {
-      position: absolute;
-      border-radius: 50%;
-      animation: sparkBurst 1.15s ease-out forwards;
-    }
+    .cine-ring .crest-svg { width: 54px; }
+    .cine-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+    html[lang="ar"] .cine-kicker { letter-spacing: 0; font-size: 13px; }
+    .cine-title { font-family: var(--font-display); font-size: 27px; font-weight: 700; letter-spacing: 0.12em; margin: 0 0 8px; color: var(--cream); }
+    html[lang="ar"] .cine-title { letter-spacing: 0; font-size: 30px; }
+    .cine-sub { font-family: var(--font-serif); font-style: italic; font-size: 19px; color: var(--cream-dim); margin: 0; }
+    #cine-fx-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+    .cine-spark { position: absolute; border-radius: 50%; animation: sparkBurst 1.1s ease-out forwards; }
     @keyframes sparkBurst {
       0% { transform: translate(0, 0) scale(0.3); opacity: 1; }
-      100% { transform: translate(var(--tx), var(--ty)) scale(1.3); opacity: 0; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.2); opacity: 0; }
     }
 
     /* ============================================================
        SCREENS
        ============================================================ */
-    .screen {
-      display: none;
+    .screen { display: none; position: relative; z-index: 5; }
+    .screen.active { display: block; animation: screenIn 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes screenIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+    /* Staggered rise after the intro curtain lifts */
+    .rise { opacity: 0; transform: translateY(18px); }
+    body.revealed .rise { animation: riseIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(var(--i, 0) * 90ms + 80ms); }
+    @keyframes riseIn { to { opacity: 1; transform: none; } }
+
+    /* ---------- Welcome ---------- */
+    #screen-welcome { padding: 22px 16px 34px; }
+    .welcome-stage {
+      max-width: 460px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .welcome-arch {
       position: relative;
-      z-index: 5;
-      min-height: 100vh;
-      background: transparent !important;
-    }
-    .screen.active {
-      display: block;
-      animation: screenFadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    @keyframes screenFadeIn {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ============================================================
-       LIVE ORDER STATUS BANNER
-       ============================================================ */
-    #live-order-tracker {
-      max-width: 760px;
-      margin: 14px auto 0;
-      padding: 0 16px;
-      display: none;
-    }
-    .order-status-card {
-      background: rgba(24, 34, 32, 0.92);
-      backdrop-filter: blur(12px);
-      color: #f9f7f2;
-      border: 1.5px solid var(--brass-light);
-      border-radius: 20px;
-      padding: 15px 18px;
-      box-shadow: 0 12px 28px rgba(16, 24, 22, 0.25);
-    }
-    .order-status-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .order-state-badge {
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 800;
-    }
-    .state-pending { background: rgba(212, 176, 106, 0.22); color: #f6d893; border: 1px solid #d4b06a; }
-    .state-kitchen { background: rgba(234, 88, 12, 0.28); color: #fdba74; border: 1px solid #fb923c; }
-    .state-ready { background: rgba(22, 163, 74, 0.30); color: #86efac; border: 1px solid #4ade80; }
-    .state-rejected { background: rgba(220, 38, 38, 0.25); color: #fca5a5; border: 1px solid #f87171; }
-    .order-steps-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .o-step {
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 7px 8px;
+      width: 100%;
+      padding: 40px 24px 30px;
       text-align: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: #9cb0aa;
-    }
-    .o-step.done {
-      background: rgba(212, 176, 106, 0.18);
-      color: #f9f7f2;
+      border-radius: 230px 230px 26px 26px;
+      background: linear-gradient(180deg, rgba(31, 58, 49, 0.55) 0%, rgba(14, 21, 19, 0.82) 100%);
       border: 1px solid rgba(212, 176, 106, 0.45);
-    }
-    .o-step.current {
-      background: linear-gradient(135deg, #c69f53 0%, #9e7832 100%);
-      color: #ffffff;
-    }
-
-    /* ============================================================
-       INTERFACE 1: WELCOME GATE
-       ============================================================ */
-    #screen-welcome {
-      color: #f9f7f2;
-      padding: 20px 16px 26px;
-    }
-    #screen-welcome.active {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), inset 0 0 50px rgba(212, 176, 106, 0.07);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
     }
-    .welcome-top-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      width: 100%;
+    .welcome-arch::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 222px 222px 20px 20px;
+      border: 1px solid rgba(212, 176, 106, 0.16);
+      pointer-events: none;
     }
-    .welcome-top-pill {
-      background: rgba(24, 34, 32, 0.72);
-      border: 1px solid rgba(212, 176, 106, 0.55);
-      color: var(--brass-light);
-      padding: 7px 20px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.18em;
-      backdrop-filter: blur(10px);
-    }
-    .welcome-arch-card {
-      width: 100%;
-      max-width: 430px;
-      background: linear-gradient(180deg, rgba(43, 59, 55, 0.62) 0%, rgba(18, 26, 24, 0.86) 100%);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1.5px solid rgba(212, 176, 106, 0.55);
-      border-radius: 210px 210px 28px 28px;
-      padding: 44px 26px 34px;
-      text-align: center;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), inset 0 0 40px rgba(212, 176, 106, 0.12);
-    }
-    .welcome-crest-box {
-      width: 104px;
-      height: 104px;
-      margin: 0 auto 18px;
-      border-radius: 50%;
-      border: 1.5px solid var(--brass-light);
-      background: radial-gradient(circle, #2f413c 0%, #17211f 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.45), 0 0 24px rgba(212, 176, 106, 0.25);
-      animation: floatCrest 4s ease-in-out infinite alternate;
-    }
-    @keyframes floatCrest {
-      from { transform: translateY(0); }
-      to { transform: translateY(-7px); }
-    }
-    .welcome-brand {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 32px;
-      font-weight: 800;
-      letter-spacing: 0.24em;
-      margin: 0 0 4px;
-      color: #ffffff;
-    }
-    .welcome-sub-brand {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 13px;
-      letter-spacing: 0.34em;
-      color: var(--brass-light);
-      margin-bottom: 16px;
-    }
-    .welcome-divider {
-      width: 76px;
-      height: 1.5px;
-      background: linear-gradient(90deg, transparent, var(--brass-light), transparent);
-      margin: 0 auto 16px;
-    }
+    .welcome-crest { width: 128px; filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.55)); }
+    .welcome-crest .crest-svg { animation: crestFloat 5s ease-in-out infinite alternate; }
+    .welcome-crest .cr-shine { animation: shineIdle 7s cubic-bezier(0.45, 0, 0.2, 1) 4s infinite; }
+    @keyframes shineIdle { 0%, 78% { transform: translateX(0); } 100% { transform: translateX(360px); } }
+    @keyframes crestFloat { to { transform: translateY(-6px); } }
+    .welcome-wordmark { width: min(100%, 320px); }
     .welcome-tagline {
-      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-family: var(--font-serif);
       font-style: italic;
-      font-size: 20px;
-      line-height: 1.4;
-      color: #e6eeeb;
-      margin: 0 0 24px;
+      font-size: 19px;
+      line-height: 1.45;
+      color: var(--cream-dim);
+      margin: 0;
+      max-width: 340px;
     }
-    .btn-enter-paradise {
+    html[lang="ar"] .welcome-tagline { font-style: normal; font-size: 18px; line-height: 1.8; }
+    .table-warning {
+      margin: 0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #f6d893;
+      background: rgba(212, 176, 106, 0.1);
+      border: 1px dashed rgba(212, 176, 106, 0.5);
+    }
+    .btn-gold {
       width: 100%;
-      padding: 17px 24px;
-      border-radius: 16px;
-      border: 1px solid #f0d79c;
-      background: linear-gradient(135deg, #cfa756 0%, #9e7832 100%);
-      color: #ffffff;
-      font-family: 'Cinzel', Georgia, serif;
+      padding: 16px 22px;
+      border-radius: 14px;
+      border: 1px solid #f3dfa6;
+      background: var(--gold-grad);
+      color: #2e2208;
+      font-family: var(--font-display);
       font-size: 15px;
       font-weight: 700;
       letter-spacing: 0.16em;
+      text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 12px 30px rgba(184, 146, 74, 0.42);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
+      box-shadow: 0 14px 30px rgba(184, 146, 74, 0.35), inset 0 1px 0 rgba(255, 250, 230, 0.7);
+      transition: transform 0.15s ease;
     }
-    .btn-enter-paradise:active { transform: scale(0.97); }
-    .welcome-footer-note {
-      font-size: 12px;
-      color: #b7c7c2;
-      letter-spacing: 0.08em;
-    }
+    html[lang="ar"] .btn-gold { letter-spacing: 0; font-size: 17px; }
+    .btn-gold:active { transform: scale(0.97); }
+    .welcome-foot { font-size: 12px; color: var(--cream-faint); letter-spacing: 0.06em; text-align: center; }
+    .welcome-foot strong { color: var(--gold); font-weight: 700; }
 
-    /* ============================================================
-       INTERFACE 2: CATEGORY DISCOVERY PORTAL
-       ============================================================ */
-    #screen-categories { padding: 0 0 115px; }
-    .portal-hero {
-      background: linear-gradient(165deg, rgba(58, 78, 73, 0.94) 0%, rgba(24, 34, 32, 0.97) 100%);
-      backdrop-filter: blur(14px);
-      color: #ffffff;
-      padding: 16px 16px 24px;
-      border-bottom: 2px solid var(--brass-light);
-      border-radius: 0 0 28px 28px;
-      box-shadow: 0 12px 32px rgba(24, 34, 32, 0.22);
-      text-align: center;
-    }
-    .portal-top-row {
-      display: flex;
+    .social-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .social-link {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      max-width: 760px;
-      margin: 0 auto 12px;
-    }
-    .pill-mini {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(212, 176, 106, 0.45);
-      color: #f9f7f2;
-      padding: 6px 13px;
+      gap: 6px;
+      padding: 8px 13px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
-      cursor: pointer;
+      text-decoration: none;
+      color: var(--cream);
+      background: rgba(14, 21, 19, 0.6);
+      border: 1px solid var(--hairline);
+      transition: border-color 0.2s ease, transform 0.15s ease;
     }
+    .social-link:active { transform: scale(0.95); }
+    .social-link.call { color: var(--gold-pale); border-color: rgba(212, 176, 106, 0.6); }
+    .social-link svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    /* ---------- Category portal ---------- */
+    #screen-categories { padding: 0 0 120px; }
+    .portal-hero { text-align: center; padding: 26px 16px 6px; }
+    .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
+    html[lang="ar"] .eyebrow { letter-spacing: 0.05em; font-size: 13px; }
     .portal-hero h1 {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 24px;
-      letter-spacing: 0.22em;
-      margin: 12px 0 4px;
+      font-family: var(--font-display);
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      margin: 8px 0 0;
+      background: var(--gold-grad);
+      -webkit-background-clip: text;
+              background-clip: text;
+      color: transparent;
     }
-    .portal-hero p {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-style: italic;
-      font-size: 18px;
-      color: #dce6e3;
-      margin: 0;
-    }
+    html[lang="ar"] .portal-hero h1 { letter-spacing: 0; font-size: 38px; }
+    .portal-hero p { font-family: var(--font-serif); font-style: italic; font-size: 18px; color: var(--cream-dim); margin: 0; }
+    html[lang="ar"] .portal-hero p { font-style: normal; }
 
     .cat-grid {
-      max-width: 760px;
-      margin: 20px auto 0;
+      max-width: 780px;
+      margin: 18px auto 0;
       padding: 0 16px;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 14px;
     }
-    @media (min-width: 640px) {
-      .cat-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    }
-    .cat-portal-card {
-      background: rgba(255, 255, 255, 0.80);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.88);
-      border-radius: 22px;
-      padding: 20px 15px;
-      text-align: center;
-      cursor: pointer;
+    @media (min-width: 640px) { .cat-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+    .cat-card {
       position: relative;
       overflow: hidden;
-      box-shadow: 0 10px 26px rgba(24, 34, 32, 0.09);
-      transition: transform 0.25s ease;
+      text-align: center;
+      padding: 24px 12px 18px;
+      border-radius: 22px;
+      border: 1px solid var(--hairline);
+      background: linear-gradient(170deg, rgba(31, 58, 49, 0.7) 0%, rgba(14, 21, 19, 0.92) 100%);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(244, 241, 234, 0.06);
+      color: var(--cream);
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease;
     }
-    .cat-portal-card::before {
+    .cat-card::before {
       content: "";
       position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 4px;
-      background: var(--card-stripe, var(--brass));
+      inset: -40% -20% auto;
+      height: 90%;
+      background: radial-gradient(circle, var(--glow) 0%, transparent 65%);
+      pointer-events: none;
     }
-    .cat-portal-card:active { transform: scale(0.97); }
-    .cat-emblem-circle {
-      width: 56px;
-      height: 56px;
+    .cat-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 22%;
+      right: 22%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+    .cat-card:active { transform: scale(0.97); }
+    .cat-icon {
+      position: relative;
+      width: 58px;
+      height: 58px;
       margin: 0 auto 12px;
-      border-radius: 18px;
-      background: var(--card-tint, #f2f4f0);
-      color: var(--card-stripe, #2b3b37);
+      border-radius: 50%;
+      border: 1px solid rgba(212, 176, 106, 0.55);
+      background: radial-gradient(circle at 50% 35%, #2c4d42 0%, #0e1513 100%);
+      color: var(--accent);
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: inset 0 0 0 4px rgba(14, 21, 19, 0.7), 0 6px 16px rgba(0, 0, 0, 0.4);
     }
-    .cat-portal-name {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 20px;
-      font-weight: 700;
-      color: #182220;
-      margin: 0 0 4px;
-    }
-    .cat-portal-tagline {
-      font-size: 11px;
-      color: #4f5e59;
-      margin: 0 0 10px;
-    }
-    .cat-portal-count {
+    .cat-name { position: relative; font-family: var(--font-serif); font-size: 21px; font-weight: 700; margin: 0 0 4px; line-height: 1.15; }
+    .cat-kicker { position: relative; font-size: 10px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin: 0 0 10px; }
+    html[lang="ar"] .cat-kicker { letter-spacing: 0; font-size: 12px; }
+    .cat-count {
+      position: relative;
       display: inline-block;
-      background: rgba(43, 59, 55, 0.08);
-      color: #2b3b37;
       font-size: 11px;
-      font-weight: 800;
-      padding: 4px 10px;
+      font-weight: 700;
+      padding: 4px 11px;
       border-radius: 999px;
+      color: var(--cream-dim);
+      border: 1px solid var(--hairline);
     }
+    .portal-social { margin: 26px auto 0; max-width: 760px; padding: 0 16px; }
+    .state-msg { grid-column: 1 / -1; text-align: center; padding: 34px 12px; color: var(--cream-dim); }
+    .state-msg button { margin-top: 12px; width: auto; display: inline-flex; padding: 10px 20px; }
 
-    /* ============================================================
-       INTERFACE 3: CATEGORY ITEMS STAGE
-       ============================================================ */
-    #screen-items {
-      color: var(--cat-ink);
-      padding-bottom: 120px;
-    }
-    .stage-header {
+    /* ---------- Items stage ---------- */
+    #screen-items { padding-bottom: 130px; }
+    .capsule-rail {
       position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(255, 255, 255, 0.82);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.7);
-      padding: 10px 14px 10px;
-    }
-    .stage-nav-row {
-      max-width: 780px;
-      margin: 0 auto 8px;
+      top: calc(var(--header-h) + env(safe-area-inset-top));
+      z-index: 40;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
-    }
-    .btn-back-portal {
-      background: var(--cat-accent);
-      color: #ffffff;
-      border: none;
-      border-radius: 12px;
-      padding: 8px 13px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .stage-brand-mini {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      color: var(--cat-ink);
-    }
-    .cat-capsule-bar {
-      max-width: 780px;
-      margin: 8px auto 0;
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 2px;
-    }
-    .cat-capsule-bar::-webkit-scrollbar { display: none; }
-    .cat-capsule {
-      flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.75);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      color: var(--cat-ink);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .cat-capsule.active {
-      background: var(--cat-accent);
-      color: #ffffff;
-      border-color: var(--cat-accent);
-    }
-
-    .category-banner {
-      max-width: 780px;
-      margin: 18px auto 14px;
-      padding: 0 16px;
-    }
-    .category-banner-inner {
-      background: rgba(255, 255, 255, 0.78);
+      padding: 10px 14px;
+      background: rgba(14, 21, 19, 0.78);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.88);
-      border-left: 5px solid var(--cat-accent-2);
-      border-radius: 22px;
-      padding: 20px 22px;
+      border-bottom: 1px solid rgba(212, 176, 106, 0.14);
+    }
+    .btn-back {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(212, 176, 106, 0.55);
+      background: transparent;
+      color: var(--gold-pale);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .capsule-bar { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+    .capsule-bar::-webkit-scrollbar { display: none; }
+    .capsule {
+      flex-shrink: 0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 241, 234, 0.12);
+      background: rgba(244, 241, 234, 0.05);
+      color: var(--cream-dim);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .capsule.active { background: var(--gold-grad); color: #2e2208; border-color: #f3dfa6; }
+
+    .tracker-slot { max-width: 780px; margin: 14px auto 0; padding: 0 16px; display: none; }
+
+    .category-banner { max-width: 780px; margin: 18px auto 14px; padding: 0 16px; }
+    .category-banner-inner {
+      position: relative;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.07);
+      padding: 22px;
+      border-radius: 22px;
+      border: 1px solid var(--hairline);
+      border-inline-start: 3px solid var(--cat-accent);
+      background: linear-gradient(160deg, rgba(31, 58, 49, 0.75) 0%, rgba(14, 21, 19, 0.9) 100%);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
     }
-    .category-banner-kicker {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--cat-accent-2);
-      margin-bottom: 4px;
+    .category-banner-inner::before {
+      content: "";
+      position: absolute;
+      inset-block: -50%;
+      inset-inline-end: -20%;
+      width: 70%;
+      background: radial-gradient(circle, var(--cat-glow) 0%, transparent 65%);
+      pointer-events: none;
     }
-    .category-banner h2 {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 30px;
-      font-weight: 700;
-      margin: 0 0 4px;
-      color: var(--cat-ink);
-    }
-    .category-banner p {
-      font-size: 13.5px;
-      color: var(--cat-muted);
-      margin: 0;
-    }
-    .category-banner-icon {
-      width: 60px;
-      height: 60px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.85);
+    .banner-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+    html[lang="ar"] .banner-kicker { letter-spacing: 0; font-size: 13px; }
+    .category-banner h2 { position: relative; font-family: var(--font-serif); font-size: 30px; font-weight: 700; margin: 0 0 4px; }
+    .category-banner p { position: relative; font-size: 13.5px; color: var(--cream-dim); margin: 0; line-height: 1.5; }
+    .banner-icon {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(212, 176, 106, 0.6);
       color: var(--cat-accent);
+      background: radial-gradient(circle at 50% 35%, #2c4d42 0%, #0e1513 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
     }
 
-    .search-wrap {
-      max-width: 780px;
-      margin: 0 auto 16px;
-      padding: 0 16px;
-    }
+    .search-wrap { max-width: 780px; margin: 0 auto 16px; padding: 0 16px; }
     .search-input {
       width: 100%;
       padding: 13px 16px;
       border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      background: rgba(255, 255, 255, 0.80);
-      backdrop-filter: blur(12px);
-      color: var(--cat-ink);
+      border: 1px solid var(--hairline);
+      background: rgba(14, 21, 19, 0.7);
+      color: var(--cream);
+      font-family: inherit;
       font-size: 14px;
       outline: none;
     }
+    .search-input::placeholder { color: var(--cream-faint); }
+    .search-input:focus { border-color: rgba(212, 176, 106, 0.7); }
 
-    .items-list {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 0 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .items-list { max-width: 780px; margin: 0 auto; padding: 0 16px; display: flex; flex-direction: column; gap: 12px; }
     .dish-card {
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.88);
-      border-radius: 20px;
-      padding: 16px 18px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 14px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
+      padding: 15px 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(212, 176, 106, 0.15);
+      background: linear-gradient(160deg, rgba(24, 36, 32, 0.9) 0%, rgba(14, 21, 19, 0.94) 100%);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
       cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
     }
     .dish-card:active { transform: scale(0.985); }
-    .dish-monogram {
-      width: 54px;
-      height: 54px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid var(--cat-border);
-      color: var(--cat-accent);
+    .dish-mono {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(212, 176, 106, 0.6);
+      box-shadow: inset 0 0 0 3px rgba(14, 21, 19, 0.85), inset 0 0 0 4px rgba(212, 176, 106, 0.25);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
       font-family: 'Cinzel', Georgia, serif;
       font-weight: 700;
       font-size: 15px;
+      color: var(--gold-pale);
+      background: radial-gradient(circle at 50% 30%, #23403a 0%, #0e1513 100%);
     }
-    .dish-monogram small {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 9px;
-      color: var(--cat-accent-2);
-    }
+    .dish-mono small { font-family: var(--font-ui); font-size: 8.5px; color: var(--gold); letter-spacing: 0.08em; }
     .dish-info { flex: 1; min-width: 0; }
-    .dish-name {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 21px;
-      font-weight: 700;
-      color: var(--cat-ink);
-      margin: 0 0 4px;
-    }
+    .dish-name { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 21px; font-weight: 700; margin: 0 0 3px; color: var(--cream); }
     .dish-desc {
       font-size: 12.5px;
-      color: var(--cat-muted);
-      line-height: 1.4;
-      margin: 0 0 8px;
+      color: var(--cream-dim);
+      line-height: 1.45;
+      margin: 0 0 7px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .dish-price-tag {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: var(--cat-accent);
-    }
-    .btn-add-dish {
-      background: var(--cat-accent);
-      color: #ffffff;
-      border: 1px solid var(--cat-accent-2);
-      border-radius: 13px;
-      padding: 10px 15px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
+    .dish-price { font-size: 15px; font-weight: 800; color: var(--gold); direction: ltr; unicode-bidi: isolate; }
+    .btn-add {
       flex-shrink: 0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 176, 106, 0.7);
+      background: rgba(212, 176, 106, 0.08);
+      color: var(--gold-pale);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      cursor: pointer;
     }
+    .btn-add:active { background: rgba(212, 176, 106, 0.25); }
 
-    /* ============================================================
-       FLOATING BAR & SHEETS
-       ============================================================ */
+    /* ---------- Order tracker ---------- */
+    .order-card {
+      background: linear-gradient(160deg, rgba(31, 58, 49, 0.8) 0%, rgba(14, 21, 19, 0.94) 100%);
+      border: 1px solid rgba(212, 176, 106, 0.55);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+    .order-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .order-no { font-size: 11px; color: var(--gold); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+    .order-desc { font-size: 13px; color: var(--cream-dim); margin-top: 2px; }
+    .order-items { font-size: 12px; color: var(--cream-faint); margin-bottom: 8px; line-height: 1.45; }
+    .order-items strong { color: var(--cream); direction: ltr; unicode-bidi: isolate; }
+    .state-badge { flex-shrink: 0; padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .state-pending { background: rgba(212, 176, 106, 0.18); color: #f6d893; border: 1px solid #d4b06a; }
+    .state-kitchen { background: rgba(234, 88, 12, 0.22); color: #fdba74; border: 1px solid #fb923c; }
+    .state-ready { background: rgba(22, 163, 74, 0.24); color: #86efac; border: 1px solid #4ade80; }
+    .state-rejected { background: rgba(220, 38, 38, 0.2); color: #fca5a5; border: 1px solid #f87171; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .step { border-radius: 10px; padding: 7px 6px; text-align: center; font-size: 11px; font-weight: 700; color: var(--cream-faint); background: rgba(244, 241, 234, 0.05); }
+    .step.done { color: var(--cream); background: rgba(212, 176, 106, 0.14); border: 1px solid rgba(212, 176, 106, 0.4); }
+    .step.current { color: #2e2208; background: var(--gold-grad); }
+
+    /* ---------- Floating bar & sheets ---------- */
     .floating-bar {
       position: fixed;
-      bottom: 16px;
-      left: 16px;
-      right: 16px;
-      max-width: 748px;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 14px;
+      right: 14px;
+      max-width: 752px;
       margin: 0 auto;
       z-index: 45;
-      display: flex;
+      display: none;
       gap: 10px;
     }
-    .btn-call-waiter {
-      background: rgba(24, 34, 32, 0.94);
-      backdrop-filter: blur(10px);
-      color: var(--brass-light);
-      border: 1.5px solid var(--brass-light);
-      border-radius: 16px;
+    body:not([data-screen="welcome"]) .floating-bar { display: flex; }
+    .btn-waiter {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(212, 176, 106, 0.7);
+      background: rgba(14, 21, 19, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--gold-pale);
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
     }
-    .btn-open-cart {
+    .btn-waiter svg, .btn-cart svg { width: 17px; height: 17px; }
+    .btn-cart {
       flex: 1;
-      background: linear-gradient(135deg, #2b3b37 0%, #182220 100%);
-      color: #ffffff;
-      border: 1.5px solid var(--brass-light);
-      border-radius: 16px;
-      padding: 14px 20px;
-      font-size: 14.5px;
-      font-weight: 800;
-      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid #f3dfa6;
+      background: var(--gold-grad);
+      color: #2e2208;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 250, 230, 0.65);
     }
+    .btn-cart .lbl { display: inline-flex; align-items: center; gap: 8px; }
+    .btn-cart .amount { direction: ltr; unicode-bidi: isolate; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
     .sheet-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(16, 24, 22, 0.65);
-      backdrop-filter: blur(6px);
       z-index: 80;
       display: none;
       align-items: flex-end;
       justify-content: center;
+      background: rgba(6, 10, 9, 0.66);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
     .sheet-backdrop.open { display: flex; }
     .sheet-panel {
-      background: #ffffff;
-      color: #182220;
       width: 100%;
       max-width: 640px;
-      border-radius: 26px 26px 0 0;
-      padding: 24px 22px 30px;
       max-height: 88vh;
       overflow-y: auto;
-      animation: slideUpSheet 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 22px 20px calc(28px + env(safe-area-inset-bottom));
+      border-radius: 26px 26px 0 0;
+      background: linear-gradient(180deg, #1a2824 0%, #0e1513 100%);
+      border-top: 1px solid rgba(212, 176, 106, 0.6);
+      color: var(--cream);
+      box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.5);
+      animation: sheetUp 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    @keyframes slideUpSheet {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
+    .sheet-panel::before {
+      content: "";
+      display: block;
+      width: 42px;
+      height: 4px;
+      margin: -8px auto 14px;
+      border-radius: 4px;
+      background: rgba(212, 176, 106, 0.45);
     }
+    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
+    .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .sheet-kicker { font-size: 11px; font-weight: 800; color: var(--gold); letter-spacing: 0.14em; text-transform: uppercase; }
+    .sheet-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; margin: 4px 0 6px; }
+    html[lang="ar"] .sheet-title.translatable { font-family: var(--font-serif); }
+    .sheet-close {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--hairline);
+      background: rgba(244, 241, 234, 0.06);
+      color: var(--cream);
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .sheet-desc { color: var(--cream-dim); font-size: 14px; line-height: 1.55; margin: 0 0 14px; }
+    .sheet-price { font-size: 21px; font-weight: 800; color: var(--gold); direction: ltr; unicode-bidi: isolate; }
     .qty-row { display: flex; align-items: center; justify-content: center; gap: 20px; margin: 18px 0; }
     .qty-btn {
-      width: 42px; height: 42px; border-radius: 12px;
-      border: 1px solid rgba(24,34,32,0.18); background: #f4f3ef;
-      font-size: 20px; font-weight: 800; cursor: pointer;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(212, 176, 106, 0.55);
+      background: rgba(244, 241, 234, 0.05);
+      color: var(--gold-pale);
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
     }
+    .qty-btn.sm { width: 32px; height: 32px; font-size: 16px; }
+    .qty-val { font-size: 22px; font-weight: 800; min-width: 32px; text-align: center; }
     .note-input {
-      width: 100%; padding: 12px 14px; border-radius: 12px;
-      border: 1px solid rgba(24,34,32,0.18); background: #f6f4ef;
-      font-size: 14px; margin-bottom: 16px;
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--hairline);
+      background: rgba(14, 21, 19, 0.7);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
     }
-    .btn-primary-full {
-      width: 100%; padding: 15px; border-radius: 15px;
-      border: 1px solid var(--brass-light);
-      background: linear-gradient(135deg, #2b3b37 0%, #182220 100%);
-      color: #ffffff; font-size: 15px; font-weight: 800; cursor: pointer;
-    }
-    .cart-item-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 0; border-bottom: 1px solid rgba(24,34,32,0.08); gap: 10px;
-    }
+    .note-input::placeholder { color: var(--cream-faint); }
+    .cart-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid rgba(212, 176, 106, 0.12); }
+    .cart-row .note { font-size: 12px; color: var(--gold); }
+    .cart-row .sub { font-size: 13px; color: var(--cream-dim); direction: ltr; unicode-bidi: isolate; }
+    .cart-total { display: flex; justify-content: space-between; align-items: center; margin: 18px 0; font-size: 18px; font-weight: 800; }
+    .cart-total span:last-child { color: var(--gold); direction: ltr; unicode-bidi: isolate; }
+    .orders-title { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; color: var(--cream-faint); text-transform: uppercase; margin: 22px 0 10px; }
+    .empty-note { text-align: center; padding: 18px; color: var(--cream-dim); }
+
     #toast-msg {
-      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
-      background: #182220; color: #f9f7f2; border: 1.5px solid var(--brass-light);
-      padding: 10px 20px; border-radius: 999px; font-size: 13px; font-weight: 700;
-      z-index: 120; display: none;
+      position: fixed;
+      top: calc(var(--header-h) + env(safe-area-inset-top) + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      display: none;
+      max-width: calc(100vw - 32px);
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: rgba(14, 21, 19, 0.95);
+      color: var(--cream);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+
+    /* ============================================================
+       DISH CARDS, PHOTOS & SCROLL REVEALS
+       ============================================================ */
+    .reveal { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.985); transition: opacity 0.6s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform; }
+    .reveal.in { opacity: 1; transform: none; }
+    .items-list.swap-in { animation: listSwap 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes listSwap { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+
+    .dish-card { position: relative; align-items: stretch; padding: 12px; gap: 14px; overflow: hidden; }
+    .dish-card:hover { border-color: rgba(212, 176, 106, 0.45); }
+    .dish-media, .sheet-media, .cart-media {
+      position: relative; flex-shrink: 0; overflow: hidden; isolation: isolate;
+      background: radial-gradient(circle at 50% 35%, #23403a 0%, #0e1513 100%);
+      color: var(--gold);
+    }
+    .dish-media { width: 104px; min-height: 104px; border-radius: 16px; border: 1px solid rgba(212, 176, 106, 0.28); }
+    .food-art { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+    .food-art svg { width: 70%; height: 70%; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45)); }
+    .dish-media img, .sheet-media img, .cart-media img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      opacity: 0; transform: scale(1.03); transition: opacity 0.5s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dish-media img.ok, .sheet-media img.ok, .cart-media img.ok { opacity: 1; transform: scale(1); }
+    @media (hover: hover) { .dish-card:hover .dish-media img.ok, .dish-card:hover .food-art svg { transform: scale(1.09); } }
+    .food-art svg { transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+    .dish-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .dish-cat { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 2px; }
+    .dish-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dish-card.sold { cursor: default; }
+    .dish-card.sold .dish-media, .dish-card.sold .dish-info { filter: grayscale(0.85) brightness(0.7); }
+    .sold-badge {
+      position: absolute; top: 14px; inset-inline-start: 14px; z-index: 2; padding: 4px 10px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+      color: #fde8e8; background: rgba(120, 24, 24, 0.88); border: 1px solid rgba(252, 165, 165, 0.6);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+    }
+    .btn-add:disabled { opacity: 0.35; }
+    .search-meta { max-width: 780px; margin: -6px auto 12px; padding: 0 20px; font-size: 12.5px; color: var(--cream-dim); }
+
+    /* ---------- Gliding category pill ---------- */
+    .capsule-bar { position: relative; scroll-behavior: smooth; }
+    .capsule { position: relative; z-index: 1; background: rgba(244, 241, 234, 0.05); transition: color 0.35s ease; }
+    .capsule.active { background: transparent; color: #2e2208; border-color: transparent; }
+    .capsule-glider {
+      position: absolute; top: 0; left: 0; height: 100%; width: 0; z-index: 0; border-radius: 999px; opacity: 0;
+      background: var(--gold-grad); box-shadow: 0 6px 18px rgba(212, 176, 106, 0.35), inset 0 1px 0 rgba(255, 250, 230, 0.6);
+      transition: transform 0.5s cubic-bezier(0.34, 1.3, 0.64, 1), width 0.5s cubic-bezier(0.34, 1.3, 0.64, 1);
+      will-change: transform, width; pointer-events: none;
+    }
+
+    /* ---------- Spring bottom sheet ---------- */
+    .sheet-panel.spring { padding-top: 0; animation: sheetSpring 0.62s cubic-bezier(0.34, 1.32, 0.64, 1); }
+    @keyframes sheetSpring { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
+    .sheet-panel.spring::before { position: relative; z-index: 3; margin: 10px auto -14px; }
+    .sheet-hero { position: relative; margin: 0 -20px 14px; }
+    .sheet-media { height: 190px; border-radius: 26px 26px 0 0; }
+    .sheet-media .food-art svg { width: 46%; height: 70%; }
+    .sheet-hero::after { content: ""; position: absolute; inset: auto 0 0; height: 70px; background: linear-gradient(180deg, transparent, #1a2824); pointer-events: none; }
+    .sheet-hero + .sheet-close-abs { position: absolute; }
+    .sheet-close-abs { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 4; background: rgba(14, 21, 19, 0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .opt-block { margin: 16px 0 0; }
+    .opt-title { display: flex; align-items: baseline; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-bottom: 9px; }
+    html[lang="ar"] .opt-title { letter-spacing: 0; font-size: 13.5px; }
+    .opt-title small { font-size: 11px; letter-spacing: 0; text-transform: none; color: var(--cream-faint); font-weight: 600; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 999px; cursor: pointer;
+      border: 1px solid rgba(212, 176, 106, 0.35); background: rgba(244, 241, 234, 0.04); color: var(--cream);
+      font-size: 13px; font-weight: 700; transition: background 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+    }
+    .chip:active { transform: scale(0.95); }
+    .chip-dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--gold); transition: background 0.25s ease, box-shadow 0.25s ease; }
+    .chip.on { background: rgba(212, 176, 106, 0.16); border-color: var(--gold); color: var(--gold-2); }
+    .chip.on .chip-dot { background: var(--gold); box-shadow: 0 0 8px rgba(212, 176, 106, 0.8); }
+    .segmented { display: grid; grid-template-columns: 1fr 1.6fr; gap: 6px; padding: 4px; border-radius: 14px; background: rgba(14, 21, 19, 0.7); border: 1px solid var(--hairline); }
+    .segmented button {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; padding: 6px 10px;
+      border: 0; border-radius: 10px; background: transparent; color: var(--cream-dim); font-size: 13px; font-weight: 800; cursor: pointer;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    .segmented button small { font-size: 11px; font-weight: 700; color: var(--gold); }
+    .segmented button.on { background: var(--gold-grad); color: #2e2208; box-shadow: inset 0 1px 0 rgba(255, 250, 230, 0.6); }
+    .segmented button.on small { color: #4a3410; }
+    .sheet-footer { position: sticky; bottom: -28px; display: flex; align-items: center; gap: 12px; margin: 18px -20px -28px; padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(14, 21, 19, 0.6), #0e1513 40%); border-top: 1px solid rgba(212, 176, 106, 0.18); }
+    .sheet-footer .qty-row { margin: 0; gap: 10px; }
+    .sheet-footer .btn-gold { flex: 1; padding: 14px 16px; font-size: 13.5px; }
+
+    /* ---------- Fly-to-cart & feedback ---------- */
+    .fly-dot {
+      position: fixed; z-index: 200; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none;
+      background: radial-gradient(circle at 35% 35%, #fff6d8 0%, #ebd094 40%, #b8924a 100%);
+      box-shadow: 0 0 12px rgba(235, 208, 148, 0.9), 0 0 24px rgba(212, 176, 106, 0.5);
+    }
+    .btn-cart.bump { animation: cartBump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes cartBump { 0% { transform: scale(1); } 35% { transform: scale(1.07); } 100% { transform: scale(1); } }
+    .btn-waiter.ringing svg { animation: ring 0.9s ease; transform-origin: 50% 10%; }
+    @keyframes ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(18deg); } 40% { transform: rotate(-15deg); } 60% { transform: rotate(10deg); } 80% { transform: rotate(-6deg); } }
+
+    /* ---------- Live status bar ---------- */
+    .status-track { position: relative; height: 4px; margin: 4px 0 10px; border-radius: 4px; background: rgba(244, 241, 234, 0.08); overflow: hidden; }
+    .status-fill { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: 4px; background: var(--gold-grad); box-shadow: 0 0 10px rgba(212, 176, 106, 0.7); transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+    .order-card.is-cancelled .status-track { display: none; }
+    .step { display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .step i { width: 7px; height: 7px; border-radius: 50%; background: rgba(244, 241, 234, 0.25); flex-shrink: 0; }
+    .step.done i { background: var(--gold); }
+    .step.current i { background: #2e2208; animation: livePulse 1.6s ease-in-out infinite; }
+    @keyframes livePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(46, 34, 8, 0.5); } 50% { box-shadow: 0 0 0 4px rgba(46, 34, 8, 0); } }
+    .orders-stack { display: flex; flex-direction: column; gap: 10px; }
+
+    /* ---------- Cart rows ---------- */
+    .cart-row { align-items: center; }
+    .cart-media { width: 50px; height: 50px; border-radius: 12px; border: 1px solid rgba(212, 176, 106, 0.25); }
+    .cart-info { flex: 1; min-width: 0; }
+    .cart-qty { display: flex; gap: 6px; }
+
+    #toast-msg { display: block; opacity: 0; visibility: hidden; transform: translate(-50%, -8px); transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s; }
+    #toast-msg.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1 !important; transform: none !important; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
-<body>
-  <div id="toast-msg"></div>
+<body class="intro-lock" data-screen="welcome">
 
-  <!-- Vivid Multi-Layered Living Background -->
-  <div id="living-backdrop"></div>
+  <!-- ================= CINEMATIC ENTRANCE ================= -->
+  <div id="intro" aria-hidden="true">
+    <div class="intro-glow"></div>
+    <div class="intro-rays"></div>
+    <div class="intro-stage">
+      <div class="intro-crest" data-crest="intro"></div>
+      <div class="intro-wordmark" data-wordmark="intro"></div>
+      <div class="intro-sub" data-i18n="intro_sub"></div>
+    </div>
+    <div class="intro-skip" data-i18n="skip"></div>
+  </div>
+
+  <div id="toast-msg" role="status" aria-live="polite"></div>
+
+  <!-- ================= LIVING BACKGROUND ================= -->
+  <div id="backdrop"></div>
   <div class="bg-orb bg-orb-1" id="orb-1"></div>
   <div class="bg-orb bg-orb-2" id="orb-2"></div>
   <canvas id="living-canvas"></canvas>
+  <div class="bg-rosette" id="bg-rosette" aria-hidden="true"></div>
 
-  <div id="ambient-scene">
-    <div class="scene-arch-outline"></div>
-    <svg class="scene-crest-spin" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="2.2">
-      <path d="M35 170 V85 C35 45 165 45 165 85 V170 Z" />
-      <path d="M52 170 V90 C52 60 148 60 148 90 V170" stroke-dasharray="5 5"/>
-      <circle cx="100" cy="36" r="8" />
-      <path d="M75 125 Q100 95 125 125 Q100 140 75 125 Z" />
-      <line x1="100" y1="88" x2="100" y2="152" />
-    </svg>
-    <div id="theme-svg-stage"></div>
-  </div>
-
-  <!-- Theatrical Cinematic Overlay -->
-  <div id="cinematic-overlay">
+  <!-- ================= SCENE TRANSITION ================= -->
+  <div id="cinematic-overlay" aria-hidden="true">
     <div class="cine-door left"></div>
     <div class="cine-door right"></div>
     <div id="cine-fx-layer"></div>
     <div class="cine-center-stage">
       <div class="cine-ring" id="cine-ring-icon"></div>
-      <div class="cine-kicker" id="cine-kicker">PARADISE RESTAURANT</div>
-      <h2 class="cine-title" id="cine-title">BIENVENUE</h2>
-      <p class="cine-sub" id="cine-sub">L'art culinaire dans un cadre d'exception</p>
+      <div class="cine-kicker" id="cine-kicker"></div>
+      <h2 class="cine-title" id="cine-title"></h2>
+      <p class="cine-sub" id="cine-sub"></p>
     </div>
   </div>
 
-  <!-- INTERFACE 1: WELCOME GATE -->
+  <!-- ================= FROSTED-GLASS HEADER ================= -->
+  <header class="glass-header">
+    <button class="brand-chip" onclick="goBackToWelcome()" data-i18n-aria="home">
+      <span class="brand-crest" data-crest="hdr"></span>
+      <span class="brand-name">PARADISE</span>
+    </button>
+    <div class="header-right">
+      <div class="vip-badge vip-compact" data-vip>
+        <span class="vip-tag engrave">VIP</span>
+        <span class="vip-label engrave"></span>
+        <span class="vip-num engrave"></span>
+      </div>
+      <div class="lang-switch" role="group" data-i18n-aria="lang_label">
+        <button type="button" data-lang="fr" lang="fr">FR</button>
+        <button type="button" data-lang="en" lang="en">EN</button>
+        <button type="button" data-lang="ar" lang="ar">ع</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 1 · WELCOME ================= -->
   <section id="screen-welcome" class="screen active">
-    <div class="welcome-top-stack">
-      <div class="welcome-top-pill" id="welcome-table-pill">TABLE N° 1</div>
-      <div class="social-action-strip">
-        <a class="quick-link-btn call-btn" href="tel:054123455">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          <span>054123455</span>
-        </a>
-        <a class="quick-link-btn gps-btn" href="https://maps.app.goo.gl/uTgDMrfavWXJNqeHA" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span>GPS / Maps</span>
-        </a>
-        <a class="quick-link-btn" href="https://www.tiktok.com/@restaurant_paradise" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
-          <span>TikTok</span>
-        </a>
-        <a class="quick-link-btn" href="https://www.instagram.com/paradise_restaurant_tlemcen?fqnt=MTc2djFycmN5enRvdw==" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-          <span>Instagram</span>
-        </a>
+    <div class="welcome-stage">
+      <div class="welcome-arch">
+        <div class="welcome-crest rise" style="--i:0" data-crest="welcome"></div>
+        <div class="welcome-wordmark rise" style="--i:1" data-wordmark="welcome"></div>
+        <p class="welcome-tagline rise" style="--i:2" data-i18n="tagline"></p>
+        <div class="vip-badge vip-large rise" style="--i:3" data-vip>
+          <span class="vip-tag engrave">VIP</span>
+          <span class="vip-row">
+            <span class="vip-label engrave"></span>
+            <span class="vip-num engrave"></span>
+          </span>
+        </div>
+        <p class="table-warning" id="table-warning" data-i18n="no_table_notice" hidden></p>
+        <button class="btn-gold rise" style="--i:4" onclick="enterParadiseUniverse()">
+          <span data-i18n="enter"></span><span class="flip" aria-hidden="true">→</span>
+        </button>
       </div>
+      <div class="social-strip rise" style="--i:5" data-social></div>
+      <div class="welcome-foot rise" style="--i:6"><strong data-i18n="halal"></strong> · <span data-i18n="welcome_hint"></span></div>
     </div>
-
-    <div class="welcome-arch-card">
-      <div class="welcome-crest-box">
-        <svg width="56" height="56" viewBox="0 0 100 100" fill="none" stroke="#d4b06a" stroke-width="2.4">
-          <path d="M20 86 V44 C20 22 80 22 80 44 V86 Z" />
-          <path d="M30 86 V47 C30 31 70 31 70 47 V86" stroke-opacity="0.65" />
-          <circle cx="50" cy="15" r="4" fill="#d4b06a" />
-          <path d="M36 62 C44 48 56 48 64 62 C56 70 44 70 36 62 Z" />
-          <line x1="50" y1="42" x2="50" y2="76" />
-        </svg>
-      </div>
-      <h1 class="welcome-brand">PARADISE</h1>
-      <div class="welcome-sub-brand">RESTAURANT</div>
-      <div class="welcome-divider"></div>
-      <p class="welcome-tagline">Une parenthèse gastronomique entre architecture raffinée et saveurs authentiques.</p>
-      <button class="btn-enter-paradise" onclick="enterParadiseUniverse()">
-        <span>ENTRER DANS LA CARTE</span>
-        <span>→</span>
-      </button>
-    </div>
-
-    <div class="welcome-footer-note">Touchez pour explorer nos univers culinaires</div>
   </section>
 
-  <!-- INTERFACE 2: CATEGORY SELECTION PORTAL -->
+  <!-- ================= 2 · CATEGORY PORTAL ================= -->
   <section id="screen-categories" class="screen">
     <div class="portal-hero">
-      <div class="portal-top-row">
-        <button class="pill-mini" onclick="goBackToWelcome()">← Accueil</button>
-        <span class="pill-mini" id="portal-table-badge">Table N° 1</span>
-      </div>
-      <div class="social-action-strip">
-        <a class="quick-link-btn call-btn" href="tel:054123455">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          <span>054123455</span>
-        </a>
-        <a class="quick-link-btn gps-btn" href="https://maps.app.goo.gl/uTgDMrfavWXJNqeHA" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span>GPS / Maps</span>
-        </a>
-        <a class="quick-link-btn" href="https://www.tiktok.com/@restaurant_paradise" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
-          <span>TikTok</span>
-        </a>
-        <a class="quick-link-btn" href="https://www.instagram.com/paradise_restaurant_tlemcen?fqnt=MTc2djFycmN5enRvdw==" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-          <span>Instagram</span>
-        </a>
-      </div>
-      <h1>PARADISE</h1>
-      <p>Choisissez un univers culinaire pour ouvrir sa carte</p>
+      <div class="eyebrow" data-i18n="portal_eyebrow"></div>
+      <h1 data-i18n="portal_title"></h1>
+      <div class="gold-rule"><i></i></div>
+      <p data-i18n="portal_sub"></p>
     </div>
-
-    <div id="live-order-tracker"></div>
+    <div id="live-order-tracker" class="tracker-slot"></div>
     <div class="cat-grid" id="category-portal-grid"></div>
+    <div class="social-strip portal-social" data-social></div>
   </section>
 
-  <!-- INTERFACE 3: CATEGORY ITEMS STAGE -->
+  <!-- ================= 3 · CATEGORY ITEMS ================= -->
   <section id="screen-items" class="screen">
-    <header class="stage-header">
-      <div class="stage-nav-row">
-        <button class="btn-back-portal" onclick="returnToCategories()">← Univers</button>
-        <span class="stage-brand-mini">PARADISE</span>
-        <span class="pill-mini" style="background:var(--cat-accent); color:#fff;" id="stage-table-badge">Table 1</span>
-      </div>
-      <div class="social-action-strip">
-        <a class="quick-link-btn call-btn" href="tel:054123455">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          <span>054123455</span>
-        </a>
-        <a class="quick-link-btn gps-btn" href="https://maps.app.goo.gl/uTgDMrfavWXJNqeHA" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span>GPS</span>
-        </a>
-        <a class="quick-link-btn" href="https://www.tiktok.com/@restaurant_paradise" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
-          <span>TikTok</span>
-        </a>
-        <a class="quick-link-btn" href="https://www.instagram.com/paradise_restaurant_tlemcen?fqnt=MTc2djFycmN5enRvdw==" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-          <span>Instagram</span>
-        </a>
-      </div>
-      <div class="cat-capsule-bar" id="stage-capsule-bar"></div>
-    </header>
-
-    <div id="stage-order-tracker" style="max-width:780px; margin:14px auto 0; padding:0 16px;"></div>
-
+    <div class="capsule-rail">
+      <button class="btn-back" onclick="returnToCategories()"><span class="flip" aria-hidden="true">←</span><span data-i18n="back"></span></button>
+      <div class="capsule-bar" id="stage-capsule-bar"></div>
+    </div>
+    <div id="stage-order-tracker" class="tracker-slot"></div>
     <div class="category-banner">
       <div class="category-banner-inner">
         <div>
-          <div class="category-banner-kicker" id="banner-kicker">UNIVERS CULINAIRE</div>
-          <h2 id="banner-title">Catégorie</h2>
-          <p id="banner-desc">Sélection du chef</p>
+          <div class="banner-kicker" id="banner-kicker"></div>
+          <h2 id="banner-title"></h2>
+          <p id="banner-desc"></p>
         </div>
-        <div class="category-banner-icon" id="banner-icon"></div>
+        <div class="banner-icon" id="banner-icon"></div>
       </div>
     </div>
-
     <div class="search-wrap">
-      <input type="text" id="dish-search" class="search-input" placeholder="🔍 Rechercher un plat dans cet univers..." oninput="renderItemsList()" />
+      <input type="search" id="dish-search" class="search-input" data-i18n-ph="search_ph" autocomplete="off" />
     </div>
-
+    <div class="search-meta" id="search-meta" hidden></div>
     <div class="items-list" id="items-list"></div>
   </section>
 
-  <!-- Persistent Floating Bar -->
-  <div class="floating-bar" id="floating-bar" style="display:none;">
-    <button class="btn-call-waiter" onclick="callWaiter()">🔔 Serveur</button>
-    <button class="btn-open-cart" onclick="openCartDrawer()">
-      <span id="cart-count-label">🛒 Mon Panier (0)</span>
-      <span id="cart-total-label">0 DA</span>
+  <!-- ================= FLOATING BAR ================= -->
+  <div class="floating-bar">
+    <button class="btn-waiter" id="btn-waiter" onclick="callWaiter()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span data-i18n="call_waiter"></span>
+    </button>
+    <button class="btn-cart" id="btn-cart" onclick="openCartDrawer()">
+      <span class="lbl">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span id="cart-count-label"></span>
+      </span>
+      <span class="amount" id="cart-total-label"></span>
     </button>
   </div>
 
-  <!-- Item Customization Sheet -->
-  <div class="sheet-backdrop" id="item-sheet" onclick="if(event.target===this) closeItemSheet()">
-    <div class="sheet-panel">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
-        <div>
-          <div style="font-size:11px; font-weight:800; color:var(--brass); letter-spacing:0.14em; text-transform:uppercase;" id="sheet-cat"></div>
-          <h3 style="font-family:'Cormorant Garamond',serif; font-size:28px; margin:4px 0 6px;" id="sheet-name"></h3>
+  <!-- ================= ITEM SHEET (sauces · formula · note) ================= -->
+  <div class="sheet-backdrop" id="item-sheet" onclick="if (event.target === this) closeItemSheet()">
+    <div class="sheet-panel spring" role="dialog" aria-modal="true" style="position:relative;">
+      <div class="sheet-hero" id="sheet-hero"></div>
+      <button class="sheet-close sheet-close-abs" onclick="closeItemSheet()" data-i18n-aria="close">×</button>
+      <div class="sheet-kicker" id="sheet-cat"></div>
+      <h3 class="sheet-title" id="sheet-name" lang="fr"></h3>
+      <p class="sheet-desc" id="sheet-desc"></p>
+      <div class="sheet-price" id="sheet-price"></div>
+
+      <div class="opt-block" id="opt-sauces" hidden>
+        <div class="opt-title"><span data-i18n="sauces"></span><small data-i18n="sauces_hint"></small></div>
+        <div class="chips" id="sauce-chips"></div>
+      </div>
+      <div class="opt-block" id="opt-formula" hidden>
+        <div class="opt-title"><span data-i18n="formula"></span></div>
+        <div class="segmented" id="formula-seg"></div>
+      </div>
+      <div class="opt-block">
+        <div class="opt-title"><span data-i18n="note_title"></span></div>
+        <input type="text" id="sheet-note" class="note-input" maxlength="140" data-i18n-ph="note_ph" style="margin:0;" />
+      </div>
+
+      <div class="sheet-footer">
+        <div class="qty-row">
+          <button class="qty-btn" onclick="changeSheetQty(-1)" aria-label="−">−</button>
+          <span class="qty-val" id="sheet-qty">1</span>
+          <button class="qty-btn" onclick="changeSheetQty(1)" aria-label="+">+</button>
         </div>
-        <button onclick="closeItemSheet()" style="border:none; background:#f4f3ef; border-radius:10px; width:34px; height:34px; font-weight:800; cursor:pointer;">×</button>
+        <button class="btn-gold" id="sheet-add-btn" onclick="confirmAddItem()"><span id="sheet-add-label"></span></button>
       </div>
-      <p style="color:#566460; font-size:14px; line-height:1.5; margin:0 0 14px;" id="sheet-desc"></p>
-      <div style="font-size:20px; font-weight:800; color:#2b3b37;" id="sheet-price"></div>
-      <div class="qty-row">
-        <button class="qty-btn" onclick="changeSheetQty(-1)">−</button>
-        <span id="sheet-qty" style="font-size:22px; font-weight:800; min-width:32px; text-align:center;">1</span>
-        <button class="qty-btn" onclick="changeSheetQty(1)">+</button>
-      </div>
-      <input type="text" id="sheet-note" class="note-input" placeholder="Remarque cuisine (ex: bien cuit, sans oignon, sauce à part...)" />
-      <button class="btn-primary-full" onclick="confirmAddItem()">Ajouter à ma commande</button>
     </div>
   </div>
 
-  <!-- Cart & Order Status Sheet -->
-  <div class="sheet-backdrop" id="cart-sheet" onclick="if(event.target===this) closeCartDrawer()">
-    <div class="sheet-panel">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h3 style="font-family:'Cormorant Garamond',serif; font-size:26px; margin:0;">Panier & Suivi Commande</h3>
-        <button onclick="closeCartDrawer()" style="border:none; background:#f4f3ef; border-radius:10px; width:34px; height:34px; font-weight:800; cursor:pointer;">×</button>
+  <!-- ================= CART SHEET ================= -->
+  <div class="sheet-backdrop" id="cart-sheet" onclick="if (event.target === this) closeCartDrawer()">
+    <div class="sheet-panel" role="dialog" aria-modal="true">
+      <div class="sheet-head" style="align-items:center; margin-bottom:10px;">
+        <h3 class="sheet-title translatable" data-i18n="cart_title" style="margin:0;"></h3>
+        <button class="sheet-close" onclick="closeCartDrawer()" data-i18n-aria="close">×</button>
       </div>
       <div id="cart-items-container"></div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin:18px 0; font-size:18px; font-weight:800;">
-        <span>Total Estimé</span>
-        <span id="drawer-total-price" style="color:#b8924a;">0 DA</span>
-      </div>
-      <button class="btn-primary-full" id="btn-submit-order" onclick="submitCustomerOrder()">✅ Envoyer en Cuisine</button>
-      <div id="drawer-active-orders" style="margin-top:22px;"></div>
+      <div class="cart-total"><span data-i18n="total"></span><span id="drawer-total-price"></span></div>
+      <p class="table-warning" id="cart-table-warning" data-i18n="no_table_notice" hidden style="margin-bottom:12px;"></p>
+      <button class="btn-gold" id="btn-submit-order" onclick="submitCustomerOrder()"><span data-i18n="send"></span></button>
+      <div id="drawer-active-orders"></div>
     </div>
   </div>
 
+  <script src="/static/brand.js"></script>
   <script>
-    const params = new URLSearchParams(window.location.search);
-    const TABLE_NUM = parseInt(params.get("table") || "1", 10);
+    /* ==========================================================
+       SIGNED TABLE CONTEXT — injected by the server for /table/N/<token>.
+       The line below is replaced server-side; on "/" it stays null (browse-only).
+       ========================================================== */
+    window.PARADISE_TABLE = null; /*__PARADISE_TABLE__*/
+    const TABLE_CTX = window.PARADISE_TABLE && Number.isInteger(window.PARADISE_TABLE.number) && typeof window.PARADISE_TABLE.token === "string"
+      ? Object.freeze({ number: window.PARADISE_TABLE.number, token: window.PARADISE_TABLE.token })
+      : null;
+    const TABLE_NUM = TABLE_CTX ? TABLE_CTX.number : null;
+    const TABLE_TOKEN = TABLE_CTX ? TABLE_CTX.token : null;
+    const CAN_ORDER = TABLE_CTX !== null;
 
-    document.getElementById("welcome-table-pill").textContent = TABLE_NUM === 0 ? "COMPTOIR / EMPORTER" : `TABLE N° ${TABLE_NUM}`;
-    document.getElementById("portal-table-badge").textContent = TABLE_NUM === 0 ? "Comptoir" : `Table N° ${TABLE_NUM}`;
-    document.getElementById("stage-table-badge").textContent = TABLE_NUM === 0 ? "Comptoir" : `Table ${TABLE_NUM}`;
+    /* Price of the "Menu Frites + Boisson" upgrade, added to the dish price. */
+    const MENU_UPGRADE_PRICE = 300;
+    const SAUCES = ["Algérienne", "Fromagère", "Samouraï", "Harissa", "Blanche"];
 
-    const CATEGORY_THEMES = {
-      "Entrées Froides": {
-        kicker: "JARDIN FRAIS & ROSÉE",
-        tagline: "Fraîcheur botanique, agrumes et créations légères",
-        cineTitle: "ENTRÉES FROIDES",
-        cineSub: "Éveil de fraîcheur et notes du jardin...",
-        bgGrad: "linear-gradient(155deg, #d7ede0 0%, #b7dec8 48%, #e4f3ea 100%)",
-        orb1: "rgba(34, 139, 87, 0.45)", orb2: "rgba(132, 204, 140, 0.50)",
-        accent: "#18593d", accent2: "#4d9c6d", ink: "#0f291e", muted: "#385e4e",
-        tint: "#e3f3ea", sparkColor: "#52b788", particleMode: "leaves",
-        iconSvg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`,
-        sceneSvg: `<svg width="100%" height="100%" viewBox="0 0 400 800" fill="none" stroke="currentColor" stroke-width="2"><path d="M-20 180 Q90 120 140 240 Q40 260 -20 180 Z"/><path d="M420 420 Q300 360 250 490 Q350 520 420 420 Z"/><circle cx="80" cy="620" r="95" stroke-dasharray="6 6"/></svg>`
+    /* ==========================================================
+       TRANSLATIONS (FR / EN / AR)
+       ========================================================== */
+    const I18N = {
+      fr: {
+        doc_title: "PARADISE — Restaurant · Tlemcen",
+        intro_sub: "L'art de recevoir, à Tlemcen",
+        skip: "Toucher pour passer",
+        tagline: "Une parenthèse gastronomique entre architecture raffinée et saveurs authentiques.",
+        enter: "Entrer dans la carte",
+        welcome_hint: "Touchez pour explorer nos univers culinaires",
+        halal: "Cuisine 100 % halal",
+        table: "Table N°",
+        table_short: "Table",
+        no_table_notice: "Mode consultation : scannez le QR code physique sur votre table pour commander.",
+        home: "Accueil",
+        lang_label: "Langue",
+        close: "Fermer",
+        maps: "Itinéraire",
+        portal_eyebrow: "Paradise · Tlemcen",
+        portal_title: "La Carte",
+        portal_sub: "Choisissez un univers culinaire",
+        choices: "{n} choix",
+        menu_loading: "Chargement de la carte…",
+        menu_error: "Impossible de charger la carte.",
+        retry: "Réessayer",
+        back: "Univers",
+        search_ph: "Rechercher un plat dans toute la carte…",
+        results: "{n} résultat(s) pour « {q} »",
+        no_dish: "Aucun plat trouvé.",
+        default_desc: "Préparation signature de la maison Paradise.",
+        default_kicker: "Univers Paradise",
+        default_tagline: "Sélection gastronomique de la maison",
+        add: "Ajouter",
+        sold_out: "Épuisé",
+        added: "{q}× {name} ajouté",
+        call_waiter: "Appeler le serveur",
+        cart: "Mon panier ({n})",
+        sauces: "Sauces",
+        sauces_hint: "au choix · plusieurs possibles",
+        formula: "Formule",
+        solo: "Seul",
+        menu_upgrade: "Menu Frites + Boisson",
+        note_title: "Note pour la cuisine",
+        note_ph: "Bien cuit, sans oignon, sauce à part…",
+        add_to_order: "Ajouter · {price}",
+        cart_title: "Panier & suivi",
+        cart_empty: "Votre panier est vide.",
+        total: "Total estimé",
+        send: "Envoyer en cuisine",
+        sending: "Envoi en cours…",
+        your_orders: "Vos commandes · {table}",
+        order: "Commande #{id}",
+        st_pending: "Reçue",
+        st_pending_desc: "Commande reçue, en attente de validation à la caisse.",
+        st_kitchen: "En préparation",
+        st_kitchen_desc: "Validée ! Nos chefs préparent votre commande.",
+        st_ready: "Prête",
+        st_ready_desc: "Votre commande est prête et arrive à votre table.",
+        st_cancelled: "Annulée",
+        st_cancelled_desc: "Commande annulée par la caisse.",
+        step_1: "Reçue",
+        step_2: "En préparation",
+        step_3: "Prête",
+        status_toast: "Commande #{id} : {label}",
+        cart_empty_toast: "Ajoutez d'abord un plat à votre panier",
+        net_err: "Erreur de connexion au serveur",
+        waiter_called: "Un serveur arrive · {table}",
+        waiter_err: "Impossible de joindre le comptoir",
+        cine_open_kicker: "Ouverture de la carte",
+        cine_open_sub: "Bienvenue dans nos univers culinaires",
+        cine_order_sub: "Reçue — en attente de validation à la caisse",
+        currency: "DA",
+        sauce_Algérienne: "Algérienne", sauce_Fromagère: "Fromagère", sauce_Samouraï: "Samouraï", sauce_Harissa: "Harissa", sauce_Blanche: "Blanche"
       },
-      "Entrées Chaudes": {
-        kicker: "BRAISES & DORURE",
-        tagline: "Feuilletés dorés, veloutés parfumés et bouchées chaudes",
-        cineTitle: "ENTRÉES CHAUDES",
-        cineSub: "Arômes délicats sortant du four...",
-        bgGrad: "linear-gradient(155deg, #fae3c6 0%, #f2c594 50%, #fbead4 100%)",
-        orb1: "rgba(234, 128, 42, 0.48)", orb2: "rgba(217, 155, 62, 0.45)",
-        accent: "#8f4212", accent2: "#d4832a", ink: "#2b1407", muted: "#664026",
-        tint: "#fcecd8", sparkColor: "#f09436", particleMode: "embers",
-        iconSvg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
-        sceneSvg: `<svg width="100%" height="100%" viewBox="0 0 400 800" fill="none" stroke="currentColor" stroke-width="2"><path d="M40 780 V380 C40 240 360 240 360 380 V780" /><path d="M90 780 V410 C90 300 310 300 310 410 V780" stroke-dasharray="8 6"/></svg>`
+      en: {
+        doc_title: "PARADISE — Restaurant · Tlemcen",
+        intro_sub: "The art of hospitality, in Tlemcen",
+        skip: "Tap to skip",
+        tagline: "A gastronomic interlude of refined architecture and authentic flavours.",
+        enter: "Enter the menu",
+        welcome_hint: "Tap to explore our culinary worlds",
+        halal: "100% halal cuisine",
+        table: "Table No.",
+        table_short: "Table",
+        no_table_notice: "Browse mode: scan the physical QR code on your table to order.",
+        home: "Home",
+        lang_label: "Language",
+        close: "Close",
+        maps: "Directions",
+        portal_eyebrow: "Paradise · Tlemcen",
+        portal_title: "The Menu",
+        portal_sub: "Choose a culinary world",
+        choices: "{n} dishes",
+        menu_loading: "Loading the menu…",
+        menu_error: "The menu could not be loaded.",
+        retry: "Try again",
+        back: "Menu",
+        search_ph: "Search the whole menu…",
+        results: "{n} result(s) for “{q}”",
+        no_dish: "No dish found.",
+        default_desc: "A Paradise house signature.",
+        default_kicker: "Paradise worlds",
+        default_tagline: "The house gastronomic selection",
+        add: "Add",
+        sold_out: "Sold out",
+        added: "{q}× {name} added",
+        call_waiter: "Call the waiter",
+        cart: "My order ({n})",
+        sauces: "Sauces",
+        sauces_hint: "choose any",
+        formula: "Option",
+        solo: "Dish only",
+        menu_upgrade: "Meal: fries + drink",
+        note_title: "Note for the kitchen",
+        note_ph: "Well done, no onion, sauce on the side…",
+        add_to_order: "Add · {price}",
+        cart_title: "Order & tracking",
+        cart_empty: "Your basket is empty.",
+        total: "Estimated total",
+        send: "Send to the kitchen",
+        sending: "Sending…",
+        your_orders: "Your orders · {table}",
+        order: "Order #{id}",
+        st_pending: "Received",
+        st_pending_desc: "Order received, awaiting confirmation at the cashier.",
+        st_kitchen: "Preparing",
+        st_kitchen_desc: "Confirmed! Our chefs are preparing your order.",
+        st_ready: "Ready",
+        st_ready_desc: "Your order is ready and on its way to your table.",
+        st_cancelled: "Cancelled",
+        st_cancelled_desc: "The order was cancelled by the cashier.",
+        step_1: "Received",
+        step_2: "Preparing",
+        step_3: "Ready",
+        status_toast: "Order #{id}: {label}",
+        cart_empty_toast: "Add a dish to your basket first",
+        net_err: "Could not reach the server",
+        waiter_called: "A waiter is on the way · {table}",
+        waiter_err: "Could not reach the counter",
+        cine_open_kicker: "Opening the menu",
+        cine_open_sub: "Welcome to our culinary worlds",
+        cine_order_sub: "Received — awaiting confirmation at the cashier",
+        currency: "DA",
+        sauce_Algérienne: "Algerian", sauce_Fromagère: "Cheese", sauce_Samouraï: "Samurai", sauce_Harissa: "Harissa", sauce_Blanche: "White"
       },
-      "Menu Pizza": {
-        kicker: "FORNO ARTISANAL",
-        tagline: "Pâte maturée, mozzarella fondante et cuisson dorée",
-        cineTitle: "MENU PIZZA",
-        cineSub: "La chaleur authentique du four artisanal...",
-        bgGrad: "linear-gradient(155deg, #fbdad2 0%, #f3b5a6 50%, #fce5df 100%)",
-        orb1: "rgba(214, 69, 45, 0.46)", orb2: "rgba(235, 138, 52, 0.45)",
-        accent: "#9c2b1b", accent2: "#d97324", ink: "#290e0a", muted: "#663932",
-        tint: "#fde3dc", sparkColor: "#e8683a", particleMode: "embers",
-        iconSvg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 11h.01"/><path d="M11 15h.01"/><path d="M16 16h.01"/><path d="m2 16 20 6-6-20A20 20 0 0 0 2 16"/><path d="M5.71 17.11a17.04 17.04 0 0 1 11.4-11.4"/></svg>`,
-        sceneSvg: `<svg width="100%" height="100%" viewBox="0 0 400 800" fill="none" stroke="currentColor" stroke-width="2"><circle cx="200" cy="400" r="170"/><circle cx="200" cy="400" r="135" stroke-dasharray="10 8"/><line x1="30" y1="400" x2="370" y2="400"/><line x1="200" y1="230" x2="200" y2="570"/></svg>`
-      },
-      "Pasta & Couscous": {
-        kicker: "TRADITION & SAFRAN",
-        tagline: "Pâtes fraîches al dente et couscous roulés à la main",
-        cineTitle: "PASTA & COUSCOUS",
-        cineSub: "Savoir-faire méditerranéen et épices nobles...",
-        bgGrad: "linear-gradient(155deg, #f8ecc7 0%, #edd18c 50%, #faf1d6 100%)",
-        orb1: "rgba(218, 165, 32, 0.48)", orb2: "rgba(184, 134, 43, 0.44)",
-        accent: "#7d5510", accent2: "#c49022", ink: "#261a05", muted: "#5e4c28",
-        tint: "#fbf1d4", sparkColor: "#e3b43b", particleMode: "gold",
-        iconSvg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18"/><path d="M4 12a8 8 0 0 0 16 0"/><path d="M7 8c0-2 1-3 1-5"/><path d="M12 8c0-2 1-3 1-5"/><path d="M17 8c0-2 1-3 1-5"/></svg>`,
-        sceneSvg: `<svg width="100%" height="100%" viewBox="0 0 400 800" fill="none" stroke="currentColor" stroke-width="2"><polygon points="200,140 330,270 200,400 70,270"/><polygon points="200,180 290,270 200,360 110,270"/><polygon points="200,440 330,570 200,700 70,570"/></svg>`
-      },
-      "Menu Viandes": {
-        kicker: "GRILL & CARACTÈRE",
-        tagline: "Pièces choisies saisies à la braise et sauces maison",
-        cineTitle: "MENU VIANDES",
-        cineSub: "Caractère, tendreté et cuisson maîtrisée...",
-        bgGrad: "linear-gradient(155deg, #ead8d2 0%, #cfaea4 50%, #efe2dd 100%)",
-        orb1: "rgba(138, 48, 38, 0.45)", orb2: "rgba(196, 132, 68, 0.44)",
-        accent: "#59201a", accent2: "#b57c3e", ink: "#1f0f0d", muted: "#573d39",
-        tint: "#f2e4df", sparkColor: "#d98245", particleMode: "embers",
-        iconSvg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/></svg>`,
-        sceneSvg: `<svg width="100%" height="100%" viewBox="0 0 400 800" fill="none" stroke="currentColor" stroke-width="2"><path d="M40 220 L360 540"/><path d="M360 220 L40 540"/><circle cx="200" cy="380" r="120"/></svg>`
-      },
-      "Menu Poissons": {
-        kicker: "GRAND BLEU & CÔTE",
-        tagline: "Pêche fraîche du jour, grillades marines et crustacés",
-        cineTitle: "MENU POISSONS",
-        cineSub: "L'horizon marin à votre table...",
-        bgGrad: "linear-gradient(155deg, #cde8f6 0%, #96cde8 50%, #ddf0fa 100%)",
-        orb1: "rgba(24, 134, 186, 0.48)", orb2: "rgba(56, 189, 214, 0.45)",
-        accent: "#10496e", accent2: "#1f88b5", ink: "#0a2233", muted: "#335c75",
-        tint: "#dbeef8", sparkColor: "#38bdf8", particleMode: "bubbles",
-        iconSvg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M2 9.5c1.5 1.5 1.5 3.5 0 5"/><path d="M2 12h4.5"/></svg>`,
-        sceneSvg: `<svg width="100%" height="100%" viewBox="0 0 400 800" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M-20 300 Q90 250 200 300 T420 300"/><path d="M-20 350 Q90 300 200 350 T420 350"/><path d="M-20 620 Q90 570 200 620 T420 620"/><circle cx="310" cy="180" r="55"/></svg>`
-      },
-      "Menu Enfant": {
-        kicker: "PETIT PARADIS",
-        tagline: "Recettes gourmandes pensées pour nos jeunes invités",
-        cineTitle: "MENU ENFANT",
-        cineSub: "Plaisir gourmand pour les petits explorateurs...",
-        bgGrad: "linear-gradient(155deg, #d8ecfa 0%, #b3d8f2 50%, #e5f3fc 100%)",
-        orb1: "rgba(56, 152, 219, 0.45)", orb2: "rgba(245, 158, 66, 0.45)",
-        accent: "#1e638a", accent2: "#e08434", ink: "#102736", muted: "#416378",
-        tint: "#e2f1fb", sparkColor: "#fbbf24", particleMode: "stars",
-        iconSvg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
-        sceneSvg: `<svg width="100%" height="100%" viewBox="0 0 400 800" fill="none" stroke="currentColor" stroke-width="2"><polygon points="90,180 105,215 142,218 114,242 122,278 90,258 58,278 66,242 38,218 75,215"/><circle cx="310" cy="520" r="70" stroke-dasharray="8 8"/></svg>`
-      },
-      "Desserts & Glaces": {
-        kicker: "DOUCEUR VELOURS",
-        tagline: "Pâtisseries fines maison et coupes glacées artisanales",
-        cineTitle: "DESSERTS & GLACES",
-        cineSub: "Une note sucrée tout en finesse...",
-        bgGrad: "linear-gradient(155deg, #f7dbe3 0%, #eab6c5 50%, #fae6ec 100%)",
-        orb1: "rgba(219, 112, 147, 0.45)", orb2: "rgba(212, 163, 95, 0.45)",
-        accent: "#7a2c44", accent2: "#c48a4b", ink: "#290e17", muted: "#663e4b",
-        tint: "#fce6ed", sparkColor: "#f472b6", particleMode: "petals",
-        iconSvg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 0-4 4v2h8V6a4 4 0 0 0-4-4Z"/><path d="M5 10h14l-1.5 10h-11Z"/><path d="M12 10v10"/></svg>`,
-        sceneSvg: `<svg width="100%" height="100%" viewBox="0 0 400 800" fill="none" stroke="currentColor" stroke-width="2"><path d="M200 180 C260 250 260 350 200 420 C140 350 140 250 200 180 Z"/><path d="M100 300 C170 240 230 240 300 300 C230 360 170 360 100 300 Z"/></svg>`
-      },
-      "Boissons": {
-        kicker: "BAR & FRAÎCHEUR",
-        tagline: "Cocktails signature, jus pressés minute et cafés italiens",
-        cineTitle: "BOISSONS",
-        cineSub: "Créations rafraîchissantes et infusions...",
-        bgGrad: "linear-gradient(155deg, #cdefec 0%, #99dcd6 50%, #dff5f3 100%)",
-        orb1: "rgba(20, 168, 158, 0.46)", orb2: "rgba(212, 176, 106, 0.44)",
-        accent: "#115954", accent2: "#b8924a", ink: "#0b2927", muted: "#356360",
-        tint: "#dcf4f2", sparkColor: "#2dd4bf", particleMode: "bubbles",
-        iconSvg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/></svg>`,
-        sceneSvg: `<svg width="100%" height="100%" viewBox="0 0 400 800" fill="none" stroke="currentColor" stroke-width="2"><circle cx="110" cy="240" r="42"/><circle cx="290" cy="440" r="65"/><circle cx="140" cy="610" r="30"/></svg>`
+      ar: {
+        doc_title: "بارادايس — مطعم · تلمسان",
+        intro_sub: "فنّ الضيافة في تلمسان",
+        skip: "المس للتخطّي",
+        tagline: "استراحة ذوّاقة بين عمارة راقية ونكهات أصيلة.",
+        enter: "تصفّح القائمة",
+        welcome_hint: "المس لاستكشاف عوالمنا الذوّاقة",
+        halal: "مطبخ حلال 100٪",
+        table: "طاولة رقم",
+        table_short: "طاولة",
+        no_table_notice: "وضع التصفّح: امسح رمز QR الموجود فعلياً على طاولتك لتتمكّن من الطلب.",
+        home: "الرئيسية",
+        lang_label: "اللغة",
+        close: "إغلاق",
+        maps: "الموقع",
+        portal_eyebrow: "بارادايس · تلمسان",
+        portal_title: "القائمة",
+        portal_sub: "اختر عالماً من عوالمنا الذوّاقة",
+        choices: "الأطباق: {n}",
+        menu_loading: "جارٍ تحميل القائمة…",
+        menu_error: "تعذّر تحميل القائمة.",
+        retry: "إعادة المحاولة",
+        back: "القائمة",
+        search_ph: "ابحث في القائمة كاملة…",
+        results: "{n} نتيجة لـ «{q}»",
+        no_dish: "لا توجد أطباق مطابقة.",
+        default_desc: "تحضير مميّز من دار بارادايس.",
+        default_kicker: "عوالم بارادايس",
+        default_tagline: "تشكيلة الدار الذوّاقة",
+        add: "أضف",
+        sold_out: "نفد",
+        added: "تمت إضافة {q}× {name}",
+        call_waiter: "نادِ النادل",
+        cart: "سلّتي ({n})",
+        sauces: "الصلصات",
+        sauces_hint: "اختر ما تشاء",
+        formula: "الصيغة",
+        solo: "الطبق فقط",
+        menu_upgrade: "وجبة: بطاطا + مشروب",
+        note_title: "ملاحظة للمطبخ",
+        note_ph: "مطهوّ جيداً، بدون بصل، الصلصة جانباً…",
+        add_to_order: "أضف · {price}",
+        cart_title: "السلّة وتتبّع الطلب",
+        cart_empty: "سلّتك فارغة.",
+        total: "المجموع التقديري",
+        send: "أرسل إلى المطبخ",
+        sending: "جارٍ الإرسال…",
+        your_orders: "طلباتك · {table}",
+        order: "الطلب رقم {id}",
+        st_pending: "مستلَم",
+        st_pending_desc: "تمّ استلام طلبك، في انتظار التأكيد من الصندوق.",
+        st_kitchen: "قيد التحضير",
+        st_kitchen_desc: "تمّ التأكيد! طهاتنا يحضّرون طلبك.",
+        st_ready: "جاهز",
+        st_ready_desc: "طلبك جاهز وفي الطريق إلى طاولتك.",
+        st_cancelled: "ملغى",
+        st_cancelled_desc: "ألغى الصندوق هذا الطلب.",
+        step_1: "مستلَم",
+        step_2: "قيد التحضير",
+        step_3: "جاهز",
+        status_toast: "الطلب رقم {id}: {label}",
+        cart_empty_toast: "أضف طبقاً إلى سلّتك أولاً",
+        net_err: "تعذّر الاتصال بالخادم",
+        waiter_called: "النادل في الطريق · {table}",
+        waiter_err: "تعذّر الاتصال بالكاونتر",
+        cine_open_kicker: "فتح القائمة",
+        cine_open_sub: "مرحباً بكم في عوالمنا الذوّاقة",
+        cine_order_sub: "تمّ الاستلام — في انتظار التأكيد من الصندوق",
+        currency: "دج",
+        sauce_Algérienne: "جزائرية", sauce_Fromagère: "بالجبن", sauce_Samouraï: "ساموراي", sauce_Harissa: "هريسة", sauce_Blanche: "بيضاء"
       }
     };
 
-    const PORTAL_BACKDROP = {
-      bgGrad: "linear-gradient(160deg, #eef0eb 0%, #dce2da 50%, #f3efe6 100%)",
-      orb1: "rgba(212, 176, 106, 0.45)",
-      orb2: "rgba(58, 78, 73, 0.35)",
-      accent: "#2b3b37",
-      accent2: "#b8924a",
-      particleMode: "gold",
-      sceneSvg: `<svg width="100%" height="100%" viewBox="0 0 400 800" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M50 760 V340 C50 180 350 180 350 340 V760" /><circle cx="200" cy="140" r="24"/></svg>`
+    /* Category names & copy (dish names always stay exactly as stored in the menu database) */
+    const CAT_I18N = {
+      "Entrées Froides": {
+        name: { en: "Cold Starters", ar: "مقبّلات باردة" },
+        kicker: { fr: "Jardin frais & rosée", en: "Garden & dew", ar: "حديقة ونَدى" },
+        tagline: { fr: "Fraîcheur botanique, agrumes et créations légères", en: "Botanical freshness, citrus and light creations", ar: "انتعاش نباتي وحمضيات وأطباق خفيفة" }
+      },
+      "Entrées Chaudes": {
+        name: { en: "Hot Starters", ar: "مقبّلات ساخنة" },
+        kicker: { fr: "Braises & dorure", en: "Embers & gold", ar: "جمر وذهب" },
+        tagline: { fr: "Feuilletés dorés, veloutés parfumés et bouchées chaudes", en: "Golden pastries, fragrant soups and warm bites", ar: "معجّنات ذهبية وشوربات عطرة ولقيمات ساخنة" }
+      },
+      "Menu Pizza": {
+        name: { en: "Pizza", ar: "البيتزا" },
+        kicker: { fr: "Forno artisanal", en: "Artisan oven", ar: "فرن حِرفي" },
+        tagline: { fr: "Pâte maturée, mozzarella fondante et cuisson dorée", en: "Slow-proofed dough, melting mozzarella, golden bake", ar: "عجينة مخمّرة وموزاريلا ذائبة وخَبز ذهبي" }
+      },
+      "Pasta & Couscous": {
+        name: { en: "Pasta & Couscous", ar: "باستا وكسكس" },
+        kicker: { fr: "Tradition & safran", en: "Tradition & saffron", ar: "تقاليد وزعفران" },
+        tagline: { fr: "Pâtes fraîches al dente et couscous roulés à la main", en: "Fresh pasta al dente and hand-rolled couscous", ar: "باستا طازجة وكسكس مفتول يدوياً" }
+      },
+      "Menu Viandes": {
+        name: { en: "Meats & Grill", ar: "اللحوم والمشاوي" },
+        kicker: { fr: "Grill & caractère", en: "Grill & character", ar: "مشاوي وأصالة" },
+        tagline: { fr: "Pièces choisies saisies à la braise et sauces maison", en: "Select cuts seared over embers, house sauces", ar: "قطع مختارة على الجمر وصلصات منزلية" }
+      },
+      "Menu Poissons": {
+        name: { en: "Fish & Seafood", ar: "الأسماك وثمار البحر" },
+        kicker: { fr: "Grand bleu & côte", en: "Deep blue & coast", ar: "الأزرق الكبير والساحل" },
+        tagline: { fr: "Pêche du jour, grillades marines et crustacés", en: "Catch of the day, grilled fish and shellfish", ar: "صيد اليوم ومشاوي بحرية وقشريات" }
+      },
+      "Menu Enfant": {
+        name: { en: "Kids Menu", ar: "قائمة الأطفال" },
+        kicker: { fr: "Petit paradis", en: "Little paradise", ar: "الجنّة الصغيرة" },
+        tagline: { fr: "Recettes gourmandes pensées pour nos jeunes invités", en: "Treats crafted for our young guests", ar: "وصفات شهية لضيوفنا الصغار" }
+      },
+      "Desserts & Glaces": {
+        name: { en: "Desserts & Ice Cream", ar: "الحلويات والمثلّجات" },
+        kicker: { fr: "Douceur velours", en: "Velvet sweetness", ar: "حلاوة مخملية" },
+        tagline: { fr: "Pâtisseries fines maison et coupes glacées artisanales", en: "Fine house pastries and artisan sundaes", ar: "حلويات منزلية راقية وكؤوس مثلّجات حِرفية" }
+      },
+      "Boissons": {
+        name: { en: "Drinks", ar: "المشروبات" },
+        kicker: { fr: "Jus & fraîcheur", en: "Juices & refreshment", ar: "عصائر وانتعاش" },
+        tagline: { fr: "Jus pressés minute, smoothies et cafés italiens", en: "Freshly pressed juices, smoothies and Italian coffee", ar: "عصائر طازجة وسموذي وقهوة إيطالية" }
+      }
+    };
+    const CATEGORY_ORDER = Object.keys(CAT_I18N);
+
+    const ICONS = {
+      leaf: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`,
+      flame: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
+      pizza: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 11h.01"/><path d="M11 15h.01"/><path d="M16 16h.01"/><path d="m2 16 20 6-6-20A20 20 0 0 0 2 16"/><path d="M5.71 17.11a17.04 17.04 0 0 1 11.4-11.4"/></svg>`,
+      bowl: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h18"/><path d="M4 12a8 8 0 0 0 16 0"/><path d="M7 8c0-2 1-3 1-5"/><path d="M12 8c0-2 1-3 1-5"/><path d="M17 8c0-2 1-3 1-5"/></svg>`,
+      skewer: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 21 21 3"/><circle cx="8" cy="16" r="2.6"/><circle cx="12" cy="12" r="2.6"/><circle cx="16" cy="8" r="2.6"/></svg>`,
+      fish: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M2 9.5c1.5 1.5 1.5 3.5 0 5"/><path d="M2 12h4.5"/></svg>`,
+      star: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+      sweet: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a4 4 0 0 0-4 4v2h8V6a4 4 0 0 0-4-4Z"/><path d="M5 10h14l-1.5 10h-11Z"/><path d="M12 10v10"/></svg>`,
+      juice: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 8h12l-1.6 13H7.6Z"/><path d="M13.5 8 15.5 2H19"/><path d="M6.6 13h10.8"/></svg>`,
+      dot: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/></svg>`,
+      check: `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#d4b06a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+      bell: `<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#d4b06a" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
+      phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+      pin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+      tiktok: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>`,
+      insta: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`
     };
 
-    const WELCOME_BACKDROP = {
-      bgGrad: "radial-gradient(circle at 50% 18%, #3a4f49 0%, #1d2926 55%, #0f1614 100%)",
-      orb1: "rgba(212, 176, 106, 0.46)",
-      orb2: "rgba(62, 110, 96, 0.45)",
-      accent: "#d4b06a",
-      accent2: "#d4b06a",
-      particleMode: "gold",
-      sceneSvg: ""
+    /* Per-category accent on the shared obsidian/gold base */
+    const CAT_VIS = {
+      "Entrées Froides":   { accent: "#6fcf9f", glow: "rgba(82, 183, 136, 0.30)", particle: "leaves", icon: ICONS.leaf },
+      "Entrées Chaudes":   { accent: "#f2a65a", glow: "rgba(240, 148, 54, 0.28)", particle: "embers", icon: ICONS.flame },
+      "Menu Pizza":        { accent: "#ef8a5e", glow: "rgba(232, 104, 58, 0.28)", particle: "embers", icon: ICONS.pizza },
+      "Pasta & Couscous":  { accent: "#e9c25a", glow: "rgba(227, 180, 59, 0.28)", particle: "gold", icon: ICONS.bowl },
+      "Menu Viandes":      { accent: "#e0936c", glow: "rgba(196, 98, 68, 0.30)", particle: "embers", icon: ICONS.skewer },
+      "Menu Poissons":     { accent: "#62c3ec", glow: "rgba(56, 170, 220, 0.28)", particle: "bubbles", icon: ICONS.fish },
+      "Menu Enfant":       { accent: "#f8cc55", glow: "rgba(251, 191, 36, 0.26)", particle: "stars", icon: ICONS.star },
+      "Desserts & Glaces": { accent: "#f39bbd", glow: "rgba(236, 120, 160, 0.26)", particle: "petals", icon: ICONS.sweet },
+      "Boissons":          { accent: "#5fdcc9", glow: "rgba(45, 212, 191, 0.26)", particle: "bubbles", icon: ICONS.juice }
+    };
+    const DEFAULT_VIS = { accent: "#d4b06a", glow: "rgba(212, 176, 106, 0.30)", particle: "gold", icon: ICONS.dot };
+    const HOME_VIS = { orb1: "rgba(212, 176, 106, 0.22)", orb2: "rgba(46, 110, 88, 0.32)", particle: "gold" };
+
+    /* ==========================================================
+       FOOD ART — embedded SVG illustrations used whenever no photo is available
+       (or a photo fails to load), so a broken image never appears.
+       ========================================================== */
+    const ART = inner => `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="28" stroke-opacity=".28"/><circle cx="32" cy="32" r="23.5" stroke-opacity=".14"/>${inner}</svg>`;
+    const FOOD_ART = {
+      salad: ART(`<path d="M13 32h38a19 17 0 0 1-38 0Z"/><path d="M21 31c-1-6 4-11 10-11M29 31c1-7 8-11 14-8M39 31c0-4 2-8 7-9"/><circle cx="26" cy="27" r="2.4"/><circle cx="37" cy="26" r="2"/>`),
+      shrimp: ART(`<path d="M44 21c-9-5-22 0-24 11s7 17 15 14"/><path d="M25 25l4 4M22 31l5 2M24 38l5-1M30 43l3-3"/><path d="M35 46l5 4M35 46l-1 6"/><path d="M44 21c4-2 9-1 11 3M44 21c3-4 7-5 10-4"/>`),
+      soup: ART(`<path d="M12 31h40a20 17 0 0 1-40 0Z"/><path d="M24 23c-2-3 2-5 0-8M32 23c-2-3 2-5 0-8M40 23c-2-3 2-5 0-8"/><path d="M45 37l9-11"/>`),
+      pastry: ART(`<rect x="13" y="24" width="32" height="9" rx="4.5" transform="rotate(-18 29 28)"/><rect x="17" y="34" width="32" height="9" rx="4.5" transform="rotate(-18 33 38)"/><path d="M21 27l4 4M29 24l4 4M25 37l4 4M33 34l4 4"/>`),
+      gratin: ART(`<ellipse cx="32" cy="35" rx="21" ry="11"/><path d="M11 35h-3M53 35h3"/><circle cx="25" cy="33" r="2"/><circle cx="34" cy="31" r="2.6"/><circle cx="40" cy="37" r="1.8"/><circle cx="29" cy="39" r="1.6"/>`),
+      burger: ART(`<path d="M15 30a17 11 0 0 1 34 0Z"/><path d="M14 33q4 3 9 0t9 0 9 0 9 0"/><rect x="14" y="35" width="36" height="5" rx="2.5"/><path d="M15 43h34a3 3 0 0 1-3 4H18a3 3 0 0 1-3-4Z"/><path d="M25 24h.01M32 22h.01M39 24h.01" stroke-width="2.4"/>`),
+      pizza: ART(`<circle cx="32" cy="32" r="18"/><circle cx="32" cy="32" r="14" stroke-opacity=".5"/><path d="M32 14v36M14 32h36M19 19l26 26M45 19 19 45" stroke-opacity=".45"/><circle cx="26" cy="25" r="2.2"/><circle cx="39" cy="28" r="2.2"/><circle cx="29" cy="39" r="2.2"/>`),
+      pasta: ART(`<path d="M12 33h40a20 15 0 0 1-40 0Z"/><path d="M19 32c3-6 8-6 10 0s7 6 10 0 6-5 8 0"/><path d="M22 27c3-5 7-5 9 0M33 27c3-5 7-5 9 0"/><path d="M47 14v14M44 14v6a3 3 0 0 0 6 0v-6"/>`),
+      couscous: ART(`<path d="M13 41a19 16 0 0 1 38 0Z"/><path d="M8 41h48"/><path d="M14 45h36" stroke-opacity=".5"/><circle cx="26" cy="31" r="2.6"/><circle cx="36" cy="29" r="2.2"/><path d="M30 26l3-5M40 34l4-3"/>`),
+      skewer: ART(`<path d="M12 52 52 12"/><rect x="18" y="38" width="9" height="9" rx="2.5" transform="rotate(45 22.5 42.5)"/><rect x="26" y="30" width="9" height="9" rx="2.5" transform="rotate(45 30.5 34.5)"/><rect x="34" y="22" width="9" height="9" rx="2.5" transform="rotate(45 38.5 26.5)"/>`),
+      rice: ART(`<ellipse cx="30" cy="35" rx="18" ry="11"/><path d="M48 35h8"/><path d="M22 33h.01M27 30h.01M33 32h.01M38 36h.01M25 38h.01M31 38h.01M35 29h.01" stroke-width="2.6"/>`),
+      steak: ART(`<path d="M16 32c0-8 9-13 19-11s15 7 13 15-12 12-21 10-11-6-11-14Z"/><circle cx="40" cy="27" r="3"/><path d="M22 30l14 10M24 25l15 10" stroke-opacity=".5"/>`),
+      lamb: ART(`<path d="M30 34c-5-8 3-16 11-13s8 13 1 17c-4 2-9 1-12-4Z"/><path d="M32 38 18 50"/><circle cx="16.5" cy="51.5" r="2.5"/><path d="M36 28l5 3" stroke-opacity=".5"/>`),
+      tajine: ART(`<path d="M18 42h28l-14-24Z"/><path d="M32 18v-3"/><circle cx="32" cy="13.5" r="1.6"/><ellipse cx="32" cy="44" rx="20" ry="4"/>`),
+      chicken: ART(`<path d="M40 22a11 11 0 1 0-12 15l-7 7"/><path d="M21 44a3 3 0 1 0 3 3 3 3 0 1 0-3-3"/><path d="M40 22a11 11 0 0 1-12 15"/><path d="M33 22c3 0 5 2 5 5" stroke-opacity=".5"/>`),
+      fish: ART(`<path d="M12 32c8-10 23-12 33 0-10 12-25 10-33 0Z"/><path d="M45 32l9-7v14Z"/><circle cx="20" cy="30" r="1.4"/><path d="M28 26c2 4 2 8 0 12" stroke-opacity=".5"/>`),
+      squid: ART(`<circle cx="24" cy="28" r="7"/><circle cx="24" cy="28" r="3.5" stroke-opacity=".5"/><circle cx="40" cy="27" r="7"/><circle cx="40" cy="27" r="3.5" stroke-opacity=".5"/><circle cx="32" cy="41" r="7"/><circle cx="32" cy="41" r="3.5" stroke-opacity=".5"/>`),
+      nuggets: ART(`<path d="M17 33c0-5 4-7 8-6s6 5 4 9-7 5-10 3-2-4-2-6Z"/><path d="M33 39c1-5 5-6 8-5s5 5 2 8-7 3-9 1-1-2-1-4Z"/><path d="M38 16v14M43 14v16M48 17v13"/><path d="M35 30h16l-2 6H37Z"/>`),
+      cake: ART(`<path d="M14 42l34-13v17H14Z"/><path d="M14 42v4M14 35l34-13v7"/><path d="M18 40l28-10" stroke-opacity=".5"/><circle cx="38" cy="22" r="2.4"/>`),
+      icecream: ART(`<path d="M24 33l8 21 8-21Z"/><circle cx="27" cy="29" r="6"/><circle cx="37" cy="29" r="6"/><circle cx="32" cy="22" r="6"/><path d="M28 38l8 8M36 38l-6 9" stroke-opacity=".5"/>`),
+      mocktail: ART(`<path d="M22 17h20l-3 34H25Z"/><path d="M23 27h18" stroke-opacity=".5"/><path d="M36 17l6-9h4"/><circle cx="22" cy="18" r="5"/><path d="M22 13v10M17 18h10" stroke-opacity=".5"/><path d="M28 38c2-3 6-3 8 0" stroke-opacity=".6"/>`),
+      juice: ART(`<path d="M22 19h20l-2 32H24Z"/><path d="M23 29h18" stroke-opacity=".5"/><circle cx="40" cy="19" r="6"/><path d="M40 13v12M34 19h12M36 15l8 8M44 15l-8 8" stroke-opacity=".45"/>`),
+      soda: ART(`<rect x="22" y="14" width="20" height="36" rx="4"/><path d="M22 20h20M22 44h20" stroke-opacity=".5"/><path d="M29 11h6"/>`),
+      water: ART(`<path d="M28 10h8v5l4 6v28a3 3 0 0 1-3 3H27a3 3 0 0 1-3-3V21l4-6Z"/><path d="M24 30h16M24 40h16" stroke-opacity=".5"/>`),
+      coffee: ART(`<path d="M18 28h24v9a12 12 0 0 1-24 0Z"/><path d="M42 31h3a4 4 0 0 1 0 8h-3"/><path d="M12 50h36"/><path d="M26 22c-1-2 1-3 0-5M33 22c-1-2 1-3 0-5"/>`),
+      tea: ART(`<ellipse cx="30" cy="38" rx="13" ry="11"/><path d="M43 34l9-6-4 11"/><path d="M24 27h12l-2-5h-8Z"/><path d="M30 22v-3"/><path d="M17 38c-4 0-5-5-1-7"/>`),
+      milk: ART(`<path d="M22 14h20l-3 38H25Z"/><path d="M23 26c3 2 6-2 9 0s6 2 9 0"/>`),
+      default: ART(`<path d="M13 40a19 19 0 0 1 38 0Z"/><path d="M8 40h48"/><path d="M32 21v-4"/><circle cx="32" cy="15.5" r="1.8"/><path d="M20 35a12 12 0 0 1 8-9" stroke-opacity=".5"/>`)
     };
 
-    const DEFAULT_THEME = {
-      kicker: "UNIVERS PARADISE",
-      tagline: "Sélection gastronomique de la maison",
-      cineTitle: "CARTE PARADISE",
-      cineSub: "Découvrez nos créations...",
-      bgGrad: PORTAL_BACKDROP.bgGrad,
-      orb1: PORTAL_BACKDROP.orb1, orb2: PORTAL_BACKDROP.orb2,
-      accent: "#2b3b37", accent2: "#b8924a",
-      ink: "#182220", muted: "#566460", tint: "#f2f4f0",
-      sparkColor: "#d4b06a", particleMode: "gold",
-      iconSvg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>`,
-      sceneSvg: PORTAL_BACKDROP.sceneSvg
-    };
+    function norm(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
 
-    const canvas = document.getElementById("living-canvas");
+    function foodKey(item) {
+      const n = norm(item.name), c = item.category;
+      if (c === "Menu Pizza" || /pizza/.test(n)) return "pizza";
+      if (c === "Pasta & Couscous") return /couscous|seffa/.test(n) ? "couscous" : /lben|lait/.test(n) ? "milk" : "pasta";
+      if (c === "Boissons") {
+        if (/mojito|colada|cocktail|^paradise$/.test(n)) return "mocktail";
+        if (/canette|soda/.test(n)) return "soda";
+        if (/^eau\b/.test(n)) return "water";
+        if (/cafe/.test(n)) return "coffee";
+        if (/\bthe\b|infusion/.test(n)) return "tea";
+        return "juice";
+      }
+      if (c === "Desserts & Glaces") return /glace|nougat/.test(n) ? "icecream" : "cake";
+      const rules = [
+        [/burger/, "burger"], [/nugget/, "nuggets"], [/biryani|paella/, "rice"], [/brochette|grillade|turque/, "skewer"],
+        [/tadjine|tajine|khli|mhamer/, "tajine"], [/agneau|cotelette/, "lamb"], [/veau|steak|entrecote|boeuf/, "steak"],
+        [/poulet|volaille|cordon|chicken/, "chicken"], [/crevette|scampi/, "shrimp"], [/calamar|poulpe|fruits de mer|melange/, "squid"],
+        [/saumon|dorade|merlan|lotte|espadon|poisson/, "fish"], [/salade|fraicheur|carpaccio/, "salad"], [/hrira|soupe/, "soup"],
+        [/bourek|bestilla|briouat/, "pastry"], [/gratin|camembert|fromage/, "gratin"]
+      ];
+      for (const [re, key] of rules) if (re.test(n)) return key;
+      return "default";
+    }
+
+    /* Which dishes offer which choices (every dish gets a kitchen note) */
+    const SAUCE_KEYS = new Set(["burger", "nuggets", "skewer", "steak", "chicken", "lamb", "fish", "squid", "shrimp"]);
+    const UPGRADE_KEYS = new Set(["burger", "nuggets", "skewer", "steak", "chicken"]);
+    const isSupplement = item => /^supplement/.test(norm(item.name));
+    const allowsSauces = item => !isSupplement(item) && SAUCE_KEYS.has(foodKey(item));
+    const allowsUpgrade = item => !isSupplement(item) && UPGRADE_KEYS.has(foodKey(item));
+
+    /* Photos: a dish's own image_url (set by staff), else /static/img/food/<file> listed in
+       /static/img/food/manifest.json for its food key, else the SVG illustration above. */
+    let PHOTO_MANIFEST = {};
+    function dishPhoto(item) {
+      const url = String(item.image_url || "").trim();
+      if (/^(https:\/\/|\/static\/)/.test(url)) return url;
+      const file = PHOTO_MANIFEST[foodKey(item)];
+      return file ? `/static/img/food/${encodeURIComponent(file)}` : null;
+    }
+    function mediaHTML(item, cls) {
+      const key = foodKey(item);
+      const src = dishPhoto(item);
+      return `<div class="${cls}" data-food="${key}">
+        <div class="food-art">${FOOD_ART[key] || FOOD_ART.default}</div>
+        ${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onload="this.classList.add('ok')" onerror="this.remove()">` : ""}
+      </div>`;
+    }
+
+    const SOCIAL = [
+      { href: "tel:054123455", cls: "call", icon: ICONS.phone, label: () => `<span dir="ltr">054123455</span>` },
+      { href: "https://maps.app.goo.gl/uTgDMrfavWXJNqeHA", icon: ICONS.pin, label: () => esc(t("maps")), ext: true },
+      { href: "https://www.tiktok.com/@restaurant_paradise", icon: ICONS.tiktok, label: () => "TikTok", ext: true },
+      { href: "https://www.instagram.com/paradise_restaurant_tlemcen?fqnt=MTc2djFycmN5enRvdw==", icon: ICONS.insta, label: () => "Instagram", ext: true }
+    ];
+
+    /* ==========================================================
+       HELPERS
+       ========================================================== */
+    const $ = id => document.getElementById(id);
+    const LANGS = ["fr", "en", "ar"];
+    let LANG = null;
+    try { LANG = localStorage.getItem("paradise_customer_lang"); } catch (e) {}
+    if (!LANGS.includes(LANG)) {
+      const nav = (navigator.language || "fr").slice(0, 2).toLowerCase();
+      LANG = LANGS.includes(nav) ? nav : "fr";
+    }
+    const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function t(key, vars) {
+      let s = (I18N[LANG] && I18N[LANG][key]) ?? I18N.fr[key] ?? key;
+      if (vars) for (const k in vars) s = s.split(`{${k}}`).join(vars[k]);
+      return s;
+    }
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function catName(cat) {
+      const m = CAT_I18N[cat];
+      return LANG === "fr" || !m ? cat : (m.name[LANG] || cat);
+    }
+    function catText(cat, field) {
+      const m = CAT_I18N[cat];
+      return m ? m[field][LANG] : t(field === "kicker" ? "default_kicker" : "default_tagline");
+    }
+    function catVis(cat) { return CAT_VIS[cat] || DEFAULT_VIS; }
+    function tableName() { return `${t("table_short")} ${TABLE_NUM}`; }
+    function priceNum(p) {
+      const m = String(p).match(/(\d+(?:[.,]\d+)?)/);
+      return m ? parseFloat(m[1].replace(",", ".")) : 0;
+    }
+    function fmtMoney(n) {
+      const v = Math.round(Number(n) || 0);
+      return `${String(v).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} ${t("currency")}`;
+    }
+    function fmtItemPrice(item) {
+      const n = priceNum(item.price);
+      return n > 0 ? fmtMoney(n) : esc(item.price);
+    }
+    const isAvailable = item => item.available !== 0 && item.available !== false;
+
+    /* ==========================================================
+       CINEMATIC ENTRANCE — 1.5 s gold-stroke crest reveal
+       ========================================================== */
+    function runIntro() {
+      const el = $("intro");
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        el.classList.add("leaving");
+        document.body.classList.remove("intro-lock");
+        document.body.classList.add("revealed");
+        setTimeout(() => el.remove(), 900);
+      };
+      if (REDUCED_MOTION) { finish(); return; }
+      el.addEventListener("click", finish);
+      const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+      Promise.race([fontsReady, new Promise(r => setTimeout(r, 350))]).then(() => {
+        el.classList.add("play");
+        setTimeout(finish, 1500);
+      });
+    }
+
+    /* ==========================================================
+       LIVING PARTICLES
+       ========================================================== */
+    const canvas = $("living-canvas");
     const ctx = canvas.getContext("2d");
     let particles = [];
-    let currentParticleMode = "gold";
+    let particleMode = "gold";
 
     function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("resize", () => { resizeCanvas(); moveGlider(true); });
     resizeCanvas();
 
     function spawnParticles(mode) {
-      currentParticleMode = mode || "gold";
+      particleMode = mode || "gold";
       particles = [];
-      for (let i = 0; i < 48; i++) {
+      if (REDUCED_MOTION) return;
+      const w = window.innerWidth, h = window.innerHeight;
+      for (let i = 0; i < 34; i++) {
         particles.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          r: 2.5 + Math.random() * 5.5,
-          vx: (Math.random() - 0.5) * 0.7,
-          vy: mode === "embers" || mode === "bubbles" ? -(0.4 + Math.random() * 1.1) : (Math.random() - 0.5) * 0.6,
+          x: Math.random() * w, y: Math.random() * h,
+          r: 1.8 + Math.random() * 4.2,
+          vx: (Math.random() - 0.5) * 0.5,
+          vy: mode === "embers" || mode === "bubbles" ? -(0.3 + Math.random() * 0.9) : (Math.random() - 0.5) * 0.45,
           phase: Math.random() * Math.PI * 2,
-          alpha: 0.25 + Math.random() * 0.5
+          alpha: 0.2 + Math.random() * 0.45
         });
       }
     }
 
     function animateCanvas() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const w = window.innerWidth, h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
       for (const p of particles) {
-        p.phase += 0.025;
-        p.x += p.vx + Math.sin(p.phase) * 0.35;
+        p.phase += 0.022;
+        p.x += p.vx + Math.sin(p.phase) * 0.3;
         p.y += p.vy;
-
-        if (p.y < -15) p.y = canvas.height + 15;
-        if (p.y > canvas.height + 15) p.y = -15;
-        if (p.x < -15) p.x = canvas.width + 15;
-        if (p.x > canvas.width + 15) p.x = -15;
-
+        if (p.y < -15) p.y = h + 15;
+        if (p.y > h + 15) p.y = -15;
+        if (p.x < -15) p.x = w + 15;
+        if (p.x > w + 15) p.x = -15;
         ctx.save();
         ctx.globalAlpha = p.alpha * (0.7 + 0.3 * Math.sin(p.phase));
-        if (currentParticleMode === "bubbles") {
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * 1.2, 0, Math.PI * 2);
-          ctx.stroke();
-        } else if (currentParticleMode === "leaves" || currentParticleMode === "petals") {
-          ctx.fillStyle = currentParticleMode === "leaves" ? "#2d8a5e" : "#db7093";
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.phase);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, p.r * 1.6, p.r * 0.75, 0, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (currentParticleMode === "embers") {
-          ctx.fillStyle = "#f97316";
-          ctx.shadowColor = "#fb923c";
-          ctx.shadowBlur = 10;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (currentParticleMode === "stars") {
-          ctx.fillStyle = "#f59e0b";
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
+        if (particleMode === "bubbles") {
+          ctx.strokeStyle = "rgba(220, 245, 255, 0.9)";
+          ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.2, 0, Math.PI * 2); ctx.stroke();
+        } else if (particleMode === "leaves" || particleMode === "petals") {
+          ctx.fillStyle = particleMode === "leaves" ? "#4fae80" : "#f0a3c0";
+          ctx.translate(p.x, p.y); ctx.rotate(p.phase);
+          ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.6, p.r * 0.7, 0, 0, Math.PI * 2); ctx.fill();
         } else {
-          ctx.fillStyle = "#d4b06a";
-          ctx.shadowColor = "#d4b06a";
-          ctx.shadowBlur = 8;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * 0.9, 0, Math.PI * 2);
-          ctx.fill();
+          const color = particleMode === "embers" ? "#f59a4a" : particleMode === "stars" ? "#f8cc55" : "#d4b06a";
+          ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 9;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.8, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
       requestAnimationFrame(animateCanvas);
     }
 
-    function setBackdropVisuals(cfg) {
-      document.getElementById("living-backdrop").style.background = cfg.bgGrad;
-      document.getElementById("orb-1").style.background = cfg.orb1;
-      document.getElementById("orb-2").style.background = cfg.orb2;
-      document.getElementById("theme-svg-stage").innerHTML = cfg.sceneSvg || "";
-      document.documentElement.style.setProperty("--cat-accent", cfg.accent);
-      document.documentElement.style.setProperty("--cat-accent-2", cfg.accent2);
-      spawnParticles(cfg.particleMode);
+    function setBackdrop({ orb1, orb2, particle }) {
+      $("orb-1").style.background = orb1;
+      $("orb-2").style.background = orb2;
+      spawnParticles(particle);
     }
 
+    /* ==========================================================
+       SCROLL REVEALS — GPU-friendly (opacity + transform only)
+       ========================================================== */
+    const revealObserver = !REDUCED_MOTION && "IntersectionObserver" in window
+      ? new IntersectionObserver(entries => {
+          let i = 0;
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            e.target.style.transitionDelay = `${Math.min(i++, 6) * 65}ms`;
+            e.target.classList.add("in");
+            revealObserver.unobserve(e.target);
+          }
+        }, { rootMargin: "0px 0px -6% 0px", threshold: 0.08 })
+      : null;
+    function observeReveals(root) {
+      root.querySelectorAll(".reveal:not(.in)").forEach(el => {
+        if (revealObserver) revealObserver.observe(el); else el.classList.add("in");
+      });
+    }
+
+    /* ==========================================================
+       STATE
+       ========================================================== */
     let allMenu = [];
     let categories = [];
+    let menuState = "loading";
     let currentCategory = "";
     let cart = [];
     let selectedDish = null;
     let sheetQty = 1;
-    let lastKnownStatuses = {};
+    let sheetSauces = new Set();
+    let sheetFormula = "solo";
+    let lastOrders = [];
+    const lastKnownStatuses = {};
+    const trackerPct = {};
 
-    function getTheme(cat) {
-      return CATEGORY_THEMES[cat] || { ...DEFAULT_THEME, cineTitle: cat.toUpperCase() };
+    /* ==========================================================
+       LANGUAGE
+       ========================================================== */
+    function applyLanguage(lang) {
+      LANG = LANGS.includes(lang) ? lang : "fr";
+      try { localStorage.setItem("paradise_customer_lang", LANG); } catch (e) {}
+      document.documentElement.lang = LANG;
+      document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+      document.title = t("doc_title");
+
+      document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+      document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+      document.querySelectorAll(".lang-switch button").forEach(b => {
+        const on = b.dataset.lang === LANG;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+
+      renderTableBadges();
+      renderSocial();
+      renderCategoryPortal();
+      if (currentCategory) { renderBanner(); renderCapsuleBar(); renderItemsList(); }
+      if (selectedDish && $("item-sheet").classList.contains("open")) fillItemSheet();
+      updateCartUI();
+      renderCartItems();
+      renderTrackers(true);
     }
 
-    function playCinematic({ title, sub, kicker, iconSvg, sparkColor }, onMidpoint) {
-      const overlay = document.getElementById("cinematic-overlay");
-      const fx = document.getElementById("cine-fx-layer");
-      document.getElementById("cine-title").textContent = title;
-      document.getElementById("cine-sub").textContent = sub;
-      document.getElementById("cine-kicker").textContent = kicker;
-      document.getElementById("cine-ring-icon").innerHTML = iconSvg;
+    function renderTableBadges() {
+      document.querySelectorAll("[data-vip]").forEach(el => {
+        el.querySelector(".vip-label").textContent = t("table");
+        el.querySelector(".vip-num").textContent = CAN_ORDER ? String(TABLE_NUM).padStart(2, "0") : "—";
+        el.classList.toggle("is-invalid", !CAN_ORDER);
+        el.setAttribute("aria-label", CAN_ORDER ? `VIP · ${t("table")} ${TABLE_NUM}` : t("no_table_notice"));
+      });
+      $("table-warning").hidden = CAN_ORDER;
+      $("cart-table-warning").hidden = CAN_ORDER;
+      $("btn-waiter").disabled = !CAN_ORDER;
+    }
 
+    function renderSocial() {
+      const html = SOCIAL.map(s => `
+        <a class="social-link ${s.cls || ""}" href="${s.href}" ${s.ext ? 'target="_blank" rel="noopener noreferrer"' : ""}>
+          ${s.icon}<span>${s.label()}</span>
+        </a>`).join("");
+      document.querySelectorAll("[data-social]").forEach(el => { el.innerHTML = html; });
+    }
+
+    /* ==========================================================
+       SCENES
+       ========================================================== */
+    function playCinematic({ title, sub, kicker, iconHtml, sparkColor }, onMidpoint) {
+      if (REDUCED_MOTION) { if (onMidpoint) onMidpoint(); return; }
+      const overlay = $("cinematic-overlay");
+      const fx = $("cine-fx-layer");
+      $("cine-title").textContent = title;
+      $("cine-sub").textContent = sub;
+      $("cine-kicker").textContent = kicker;
+      $("cine-ring-icon").innerHTML = iconHtml;
       fx.innerHTML = "";
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < 22; i++) {
         const s = document.createElement("div");
         s.className = "cine-spark";
-        const size = 5 + Math.random() * 7;
-        const angle = (Math.PI * 2 * i) / 24;
-        const dist = 90 + Math.random() * 170;
-        s.style.width = `${size}px`;
-        s.style.height = `${size}px`;
-        s.style.left = "50%";
-        s.style.top = "50%";
-        s.style.background = sparkColor || "#d4b06a";
+        const size = 4 + Math.random() * 6;
+        const angle = (Math.PI * 2 * i) / 22;
+        const dist = 90 + Math.random() * 160;
+        const col = sparkColor || "#d4b06a";
+        s.style.cssText = `width:${size}px;height:${size}px;left:50%;top:50%;background:${col};box-shadow:0 0 8px ${col}`;
         s.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
         s.style.setProperty("--ty", `${Math.sin(angle) * dist}px`);
         fx.appendChild(s);
       }
-
       overlay.classList.add("active", "doors-closed");
       setTimeout(() => overlay.classList.add("show-emblem"), 260);
       setTimeout(() => { if (typeof onMidpoint === "function") onMidpoint(); }, 720);
@@ -1395,350 +2011,569 @@
 
     function showScreen(id) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-      document.getElementById("floating-bar").style.display = id === "screen-welcome" ? "none" : "flex";
+      $(id).classList.add("active");
+      document.body.dataset.screen = id.replace("screen-", "");
       window.scrollTo({ top: 0, behavior: "instant" });
     }
 
     function enterParadiseUniverse() {
       playCinematic({
         title: "PARADISE",
-        sub: "Bienvenue dans nos univers culinaires",
-        kicker: "OUVERTURE DE LA CARTE",
-        iconSvg: `<svg width="44" height="44" viewBox="0 0 100 100" fill="none" stroke="#d4b06a" stroke-width="2.5"><path d="M20 86 V44 C20 22 80 22 80 44 V86 Z" /><path d="M36 62 C44 48 56 48 64 62 C56 70 44 70 36 62 Z" /></svg>`,
+        sub: t("cine_open_sub"),
+        kicker: t("cine_open_kicker"),
+        iconHtml: ParadiseBrand.crestSVG("cine", { brushed: false }),
         sparkColor: "#d4b06a"
       }, () => {
-        setBackdropVisuals(PORTAL_BACKDROP);
+        setBackdrop(HOME_VIS);
         showScreen("screen-categories");
+        observeReveals($("category-portal-grid"));
       });
     }
 
     function goBackToWelcome() {
-      setBackdropVisuals(WELCOME_BACKDROP);
+      closeItemSheet();
+      closeCartDrawer();
+      currentCategory = "";
+      setBackdrop(HOME_VIS);
       showScreen("screen-welcome");
     }
 
-    function openCategoryWorld(catName) {
-      const theme = getTheme(catName);
-      playCinematic({
-        title: theme.cineTitle,
-        sub: theme.cineSub,
-        kicker: theme.kicker,
-        iconSvg: theme.iconSvg,
-        sparkColor: theme.sparkColor
-      }, () => {
-        applyCategoryTheme(catName, theme);
-        showScreen("screen-items");
-      });
-    }
-
-    function returnToCategories() {
-      setBackdropVisuals(PORTAL_BACKDROP);
-      showScreen("screen-categories");
-    }
-
-    function applyCategoryTheme(catName, theme) {
-      currentCategory = catName;
-      document.documentElement.style.setProperty("--cat-ink", theme.ink);
-      document.documentElement.style.setProperty("--cat-muted", theme.muted);
-      setBackdropVisuals(theme);
-
-      document.getElementById("banner-kicker").textContent = theme.kicker;
-      document.getElementById("banner-title").textContent = catName;
-      document.getElementById("banner-desc").textContent = theme.tagline;
-      document.getElementById("banner-icon").innerHTML = theme.iconSvg;
-      document.getElementById("dish-search").value = "";
-
+    function applyCategory(cat) {
+      const vis = catVis(cat);
+      currentCategory = cat;
+      document.documentElement.style.setProperty("--cat-accent", vis.accent);
+      document.documentElement.style.setProperty("--cat-glow", vis.glow);
+      setBackdrop({ orb1: vis.glow, orb2: "rgba(46, 110, 88, 0.30)", particle: vis.particle });
+      $("dish-search").value = "";
+      renderBanner();
       renderCapsuleBar();
       renderItemsList();
     }
 
+    /* From the portal: full cinematic. From the pill bar: a quick glide. */
+    function openCategoryWorld(idx, viaPills) {
+      const cat = categories[idx];
+      if (cat === undefined || cat === currentCategory && viaPills) return;
+      if (viaPills) {
+        const list = $("items-list");
+        list.classList.remove("swap-in");
+        applyCategory(cat);
+        void list.offsetWidth;
+        list.classList.add("swap-in");
+        window.scrollTo({ top: 0, behavior: REDUCED_MOTION ? "instant" : "smooth" });
+        return;
+      }
+      const vis = catVis(cat);
+      playCinematic({
+        title: catName(cat).toUpperCase(),
+        sub: catText(cat, "tagline"),
+        kicker: catText(cat, "kicker"),
+        iconHtml: vis.icon,
+        sparkColor: vis.accent
+      }, () => {
+        showScreen("screen-items");
+        applyCategory(cat);
+        moveGlider(true);
+      });
+    }
+
+    function returnToCategories() {
+      currentCategory = "";
+      setBackdrop(HOME_VIS);
+      showScreen("screen-categories");
+    }
+
+    /* ==========================================================
+       RENDERING
+       ========================================================== */
     function renderCategoryPortal() {
-      const grid = document.getElementById("category-portal-grid");
-      grid.innerHTML = categories.map(cat => {
-        const theme = getTheme(cat);
-        const count = allMenu.filter(i => i.category === cat && i.available !== 0).length;
+      const grid = $("category-portal-grid");
+      if (menuState === "loading") { grid.innerHTML = `<div class="state-msg">${esc(t("menu_loading"))}</div>`; return; }
+      if (menuState === "error") {
+        grid.innerHTML = `<div class="state-msg">${esc(t("menu_error"))}<br><button class="btn-gold" onclick="loadMenu()">${esc(t("retry"))}</button></div>`;
+        return;
+      }
+      grid.innerHTML = categories.map((cat, i) => {
+        const vis = catVis(cat);
+        const count = allMenu.filter(it => it.category === cat && isAvailable(it)).length;
         return `
-          <div class="cat-portal-card"
-               style="--card-stripe:${theme.accent}; --card-tint:${theme.tint};"
-               onclick="openCategoryWorld('${cat.replace(/'/g, "\\'")}')">
-            <div class="cat-emblem-circle">${theme.iconSvg}</div>
-            <h3 class="cat-portal-name">${cat}</h3>
-            <p class="cat-portal-tagline">${theme.kicker}</p>
-            <span class="cat-portal-count">${count} choix</span>
-          </div>
-        `;
+          <button class="cat-card reveal" style="--accent:${vis.accent}; --glow:${vis.glow};" onclick="openCategoryWorld(${i})">
+            <div class="cat-icon">${vis.icon}</div>
+            <h3 class="cat-name">${esc(catName(cat))}</h3>
+            <p class="cat-kicker">${esc(catText(cat, "kicker"))}</p>
+            <span class="cat-count">${esc(t("choices", { n: count }))}</span>
+          </button>`;
       }).join("");
+      if (document.body.dataset.screen === "categories") observeReveals(grid);
+    }
+
+    function renderBanner() {
+      const vis = catVis(currentCategory);
+      $("banner-kicker").textContent = catText(currentCategory, "kicker");
+      $("banner-title").textContent = catName(currentCategory);
+      $("banner-desc").textContent = catText(currentCategory, "tagline");
+      $("banner-icon").innerHTML = vis.icon;
     }
 
     function renderCapsuleBar() {
-      const bar = document.getElementById("stage-capsule-bar");
-      bar.innerHTML = categories.map(cat => `
-        <button class="cat-capsule ${cat === currentCategory ? 'active' : ''}"
-                onclick="openCategoryWorld('${cat.replace(/'/g, "\\'")}')">
-          ${cat}
-        </button>
+      const bar = $("stage-capsule-bar");
+      bar.innerHTML = `<span class="capsule-glider" id="capsule-glider" aria-hidden="true"></span>` + categories.map((cat, i) => `
+        <button class="capsule ${cat === currentCategory ? "active" : ""}" onclick="openCategoryWorld(${i}, true)">${esc(catName(cat))}</button>
       `).join("");
+      requestAnimationFrame(() => moveGlider(false));
+    }
+
+    /* Gold pill that glides under the active category */
+    let gliderPrimed = false;
+    function moveGlider(instant) {
+      const bar = $("stage-capsule-bar");
+      const g = $("capsule-glider");
+      const act = bar && bar.querySelector(".capsule.active");
+      if (!g || !act) return;
+      if (!bar.clientWidth) return;
+      // offsetLeft is measured in the bar's own (scrolling) coordinate space, so it stays
+      // correct in RTL where scrollLeft is negative and the scroll origin sits on the right.
+      const x = act.offsetLeft;
+      const noAnim = instant || !gliderPrimed || REDUCED_MOTION;
+      if (noAnim) g.style.transition = "none";
+      g.style.width = `${act.offsetWidth}px`;
+      g.style.transform = `translate3d(${x}px, 0, 0)`;
+      g.style.opacity = "1";
+      if (noAnim) { void g.offsetWidth; g.style.transition = ""; }
+      gliderPrimed = true;
+      act.scrollIntoView({ inline: "center", block: "nearest", behavior: noAnim ? "auto" : "smooth" });
+    }
+
+    function dishCardHTML(item, idx, showCat) {
+      const avail = isAvailable(item);
+      return `
+        <article class="dish-card reveal ${avail ? "" : "sold"}" ${avail ? `onclick="openItemSheet(${Number(item.id)})"` : ""}>
+          ${mediaHTML(item, "dish-media")}
+          ${avail ? "" : `<span class="sold-badge">${esc(t("sold_out"))}</span>`}
+          <div class="dish-info">
+            ${showCat ? `<div class="dish-cat">${esc(catName(item.category))}</div>` : ""}
+            <h3 class="dish-name" lang="fr">${esc(item.name)}</h3>
+            <p class="dish-desc" ${item.description ? 'lang="fr"' : ""}>${esc(item.description || t("default_desc"))}</p>
+            <div class="dish-foot">
+              <span class="dish-price">${fmtItemPrice(item)}</span>
+              <button class="btn-add" ${avail ? "" : "disabled"} onclick="event.stopPropagation(); openItemSheet(${Number(item.id)})">+ ${esc(t("add"))}</button>
+            </div>
+          </div>
+        </article>`;
     }
 
     function renderItemsList() {
-      const q = document.getElementById("dish-search").value.trim().toLowerCase();
-      const filtered = allMenu.filter(item =>
-        item.category === currentCategory &&
-        item.available !== 0 &&
-        (!q || item.name.toLowerCase().includes(q) || (item.description || "").toLowerCase().includes(q))
-      );
-
-      const list = document.getElementById("items-list");
-      if (filtered.length === 0) {
-        list.innerHTML = `<div style="text-align:center; padding:32px; color:var(--cat-muted);">Aucun plat trouvé dans cet univers.</div>`;
+      const list = $("items-list");
+      const raw = $("dish-search").value.trim();
+      const q = norm(raw);
+      let items;
+      if (q.length >= 2) {
+        items = allMenu.filter(i => norm(i.name).includes(q) || norm(i.description).includes(q));
+        $("search-meta").textContent = t("results", { n: items.length, q: raw });
+        $("search-meta").hidden = false;
+      } else {
+        items = allMenu.filter(i => i.category === currentCategory);
+        $("search-meta").hidden = true;
+      }
+      items = items.slice().sort((a, b) => (isAvailable(b) ? 1 : 0) - (isAvailable(a) ? 1 : 0));
+      if (items.length === 0) {
+        list.innerHTML = `<div class="empty-note">${esc(t("no_dish"))}</div>`;
         return;
       }
-
-      list.innerHTML = filtered.map((item, idx) => {
-        const initials = item.name.split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
-        return `
-          <div class="dish-card" onclick="openItemSheet(${item.id})">
-            <div class="dish-monogram">
-              <span>${initials}</span>
-              <small>N°${idx + 1}</small>
-            </div>
-            <div class="dish-info">
-              <h3 class="dish-name">${item.name}</h3>
-              <p class="dish-desc">${item.description || "Préparation signature de la maison Paradise."}</p>
-              <span class="dish-price-tag">${item.price}</span>
-            </div>
-            <button class="btn-add-dish" onclick="event.stopPropagation(); quickAdd(${item.id})">+ AJOUTER</button>
-          </div>
-        `;
-      }).join("");
+      list.innerHTML = items.map((item, idx) => dishCardHTML(item, idx, q.length >= 2)).join("");
+      observeReveals(list);
     }
 
-    function parseNumericPrice(priceStr) {
-      const m = String(priceStr).match(/(\d+(?:[.,]\d+)?)/);
-      return m ? parseFloat(m[1].replace(",", ".")) : 0;
+    /* ==========================================================
+       ITEM SHEET — sauces, formula, kitchen note
+       ========================================================== */
+    function sheetUnitPrice() {
+      if (!selectedDish) return 0;
+      return priceNum(selectedDish.price) + (sheetFormula === "menu" ? MENU_UPGRADE_PRICE : 0);
     }
+    function refreshSheetTotal() {
+      $("sheet-qty").textContent = String(sheetQty);
+      $("sheet-add-label").textContent = t("add_to_order", { price: fmtMoney(sheetUnitPrice() * sheetQty) });
+    }
+    function fillItemSheet() {
+      const d = selectedDish;
+      $("sheet-hero").innerHTML = mediaHTML(d, "sheet-media");
+      $("sheet-cat").textContent = catName(d.category);
+      $("sheet-name").textContent = d.name;
+      $("sheet-desc").textContent = d.description || t("default_desc");
+      $("sheet-price").innerHTML = fmtItemPrice(d);
 
+      const sauceBlock = $("opt-sauces");
+      sauceBlock.hidden = !allowsSauces(d);
+      $("sauce-chips").innerHTML = SAUCES.map(s => `
+        <button type="button" class="chip ${sheetSauces.has(s) ? "on" : ""}" aria-pressed="${sheetSauces.has(s)}" onclick="toggleSauce('${s}', this)">
+          <span class="chip-dot"></span>${esc(t(`sauce_${s}`))}
+        </button>`).join("");
+
+      const formulaBlock = $("opt-formula");
+      formulaBlock.hidden = !allowsUpgrade(d);
+      $("formula-seg").innerHTML = `
+        <button type="button" class="${sheetFormula === "solo" ? "on" : ""}" onclick="setFormula('solo')">${esc(t("solo"))}</button>
+        <button type="button" class="${sheetFormula === "menu" ? "on" : ""}" onclick="setFormula('menu')">${esc(t("menu_upgrade"))}<small dir="ltr">+${MENU_UPGRADE_PRICE} ${esc(t("currency"))}</small></button>`;
+      refreshSheetTotal();
+    }
     function openItemSheet(id) {
-      selectedDish = allMenu.find(i => i.id === id);
-      if (!selectedDish) return;
+      const d = allMenu.find(i => i.id === id);
+      if (!d || !isAvailable(d)) return;
+      selectedDish = d;
       sheetQty = 1;
-      document.getElementById("sheet-cat").textContent = selectedDish.category;
-      document.getElementById("sheet-name").textContent = selectedDish.name;
-      document.getElementById("sheet-desc").textContent = selectedDish.description || "Préparation maison sur commande.";
-      document.getElementById("sheet-price").textContent = selectedDish.price;
-      document.getElementById("sheet-qty").textContent = "1";
-      document.getElementById("sheet-note").value = "";
-      document.getElementById("item-sheet").classList.add("open");
+      sheetSauces = new Set();
+      sheetFormula = "solo";
+      $("sheet-note").value = "";
+      fillItemSheet();
+      $("item-sheet").classList.add("open");
     }
-
-    function closeItemSheet() { document.getElementById("item-sheet").classList.remove("open"); }
+    function closeItemSheet() { $("item-sheet").classList.remove("open"); }
+    function toggleSauce(s, btn) {
+      if (sheetSauces.has(s)) sheetSauces.delete(s); else sheetSauces.add(s);
+      btn.classList.toggle("on", sheetSauces.has(s));
+      btn.setAttribute("aria-pressed", String(sheetSauces.has(s)));
+    }
+    function setFormula(f) {
+      sheetFormula = f;
+      $("formula-seg").querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", (i === 0) === (f === "solo")));
+      refreshSheetTotal();
+    }
     function changeSheetQty(delta) {
-      sheetQty = Math.max(1, sheetQty + delta);
-      document.getElementById("sheet-qty").textContent = String(sheetQty);
+      sheetQty = Math.max(1, Math.min(50, sheetQty + delta));
+      refreshSheetTotal();
     }
-    function quickAdd(id) {
-      const item = allMenu.find(i => i.id === id);
-      if (item) addToCart(item, 1, "");
+    function cleanNote(s) {
+      // Keep the kitchen string parseable: commas separate items, [] hold the options.
+      return String(s || "").replace(/[\[\],]/g, " ").replace(/\s+/g, " ").trim().slice(0, 140);
     }
     function confirmAddItem() {
       if (!selectedDish) return;
-      addToCart(selectedDish, sheetQty, document.getElementById("sheet-note").value.trim());
+      const d = selectedDish;
+      const line = {
+        id: d.id,
+        name: d.name,
+        unitPrice: sheetUnitPrice(),
+        qty: sheetQty,
+        sauces: allowsSauces(d) ? SAUCES.filter(s => sheetSauces.has(s)) : [],
+        formula: allowsUpgrade(d) ? sheetFormula : "solo",
+        note: cleanNote($("sheet-note").value)
+      };
+      line.key = [line.id, line.sauces.join("+"), line.formula, line.note].join("|");
+      const existing = cart.find(c => c.key === line.key);
+      if (existing) existing.qty += line.qty; else cart.push(line);
+      flyToCart($("sheet-add-btn"));
       closeItemSheet();
-    }
-    function addToCart(item, qty, note) {
-      const unitPrice = parseNumericPrice(item.price);
-      const existing = cart.find(c => c.id === item.id && c.note === note);
-      if (existing) existing.qty += qty;
-      else cart.push({ id: item.id, name: item.name, unitPrice, qty, note });
       updateCartUI();
-      showToast(`✓ ${qty}× ${item.name} ajouté`);
-    }
-    function updateCartUI() {
-      const totalQty = cart.reduce((s, c) => s + c.qty, 0);
-      const totalVal = cart.reduce((s, c) => s + c.unitPrice * c.qty, 0);
-      document.getElementById("cart-count-label").textContent = `🛒 Mon Panier (${totalQty})`;
-      document.getElementById("cart-total-label").textContent = `${totalVal} DA`;
-      document.getElementById("drawer-total-price").textContent = `${totalVal} DA`;
+      showToast(t("added", { q: line.qty, name: d.name }));
     }
 
-    function openCartDrawer() {
-      const box = document.getElementById("cart-items-container");
-      if (cart.length === 0) {
-        box.innerHTML = `<div style="text-align:center; padding:18px; color:#566460;">Votre panier est vide.</div>`;
-      } else {
-        box.innerHTML = cart.map((c, idx) => `
-          <div class="cart-item-row">
-            <div>
-              <strong>${c.qty}× ${c.name}</strong>
-              ${c.note ? `<div style="font-size:12px; color:#b8924a;">Note : ${c.note}</div>` : ""}
-              <div style="font-size:13px; color:#566460;">${c.unitPrice * c.qty} DA</div>
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button class="qty-btn" style="width:32px; height:32px; font-size:16px;" onclick="updateCartItemQty(${idx}, -1)">−</button>
-              <button class="qty-btn" style="width:32px; height:32px; font-size:16px;" onclick="updateCartItemQty(${idx}, 1)">+</button>
-            </div>
-          </div>
-        `).join("");
-      }
-      pollTableOrders();
-      document.getElementById("cart-sheet").classList.add("open");
+    /* The exact text the cashier/kitchen sees (dish names unchanged, options in [...]) */
+    function lineOptions(c) {
+      const opts = [];
+      if (c.sauces.length) opts.push(`Sauce: ${c.sauces.join(" + ")}`);
+      if (c.formula === "menu") opts.push("Menu Frites + Boisson");
+      if (c.note) opts.push(`Note: ${c.note}`);
+      return opts;
     }
-    function closeCartDrawer() { document.getElementById("cart-sheet").classList.remove("open"); }
+    function lineString(c) {
+      const opts = lineOptions(c);
+      return `${c.qty}x ${c.name}${opts.length ? ` [${opts.join(" · ")}]` : ""}`;
+    }
+
+    /* Fly-to-cart particles */
+    function flyToCart(fromEl) {
+      const cartBtn = $("btn-cart");
+      const bump = () => { cartBtn.classList.remove("bump"); void cartBtn.offsetWidth; cartBtn.classList.add("bump"); };
+      if (REDUCED_MOTION || !fromEl || !cartBtn.offsetParent) { bump(); return; }
+      const a = fromEl.getBoundingClientRect();
+      const b = cartBtn.getBoundingClientRect();
+      const sx = a.left + a.width / 2, sy = a.top + a.height / 2;
+      const ex = b.left + Math.min(40, b.width / 2), ey = b.top + b.height / 2;
+      for (let i = 0; i < 8; i++) {
+        const p = document.createElement("div");
+        p.className = "fly-dot";
+        p.style.left = `${sx}px`;
+        p.style.top = `${sy}px`;
+        document.body.appendChild(p);
+        const dx = ex - sx, dy = ey - sy;
+        const lift = -90 - Math.random() * 80;
+        const jitter = (Math.random() - 0.5) * 60;
+        const anim = p.animate([
+          { transform: "translate3d(0,0,0) scale(1)", opacity: 1 },
+          { transform: `translate3d(${dx * 0.45 + jitter}px, ${dy * 0.45 + lift}px, 0) scale(1.25)`, opacity: 1, offset: 0.45 },
+          { transform: `translate3d(${dx}px, ${dy}px, 0) scale(0.35)`, opacity: 0.25 }
+        ], { duration: 640 + i * 45, delay: i * 30, easing: "cubic-bezier(.45,0,.25,1)", fill: "forwards" });
+        anim.onfinish = () => p.remove();
+      }
+      setTimeout(bump, 680);
+    }
+
+    /* ==========================================================
+       CART
+       ========================================================== */
+    function cartTotal() { return cart.reduce((s, c) => s + c.unitPrice * c.qty, 0); }
+    function updateCartUI() {
+      const totalQty = cart.reduce((s, c) => s + c.qty, 0);
+      $("cart-count-label").textContent = t("cart", { n: totalQty });
+      $("cart-total-label").textContent = fmtMoney(cartTotal());
+      $("drawer-total-price").textContent = fmtMoney(cartTotal());
+    }
+    function renderCartItems() {
+      const box = $("cart-items-container");
+      if (cart.length === 0) {
+        box.innerHTML = `<div class="empty-note">${esc(t("cart_empty"))}</div>`;
+        return;
+      }
+      box.innerHTML = cart.map((c, idx) => {
+        const opts = [];
+        if (c.sauces.length) opts.push(`${esc(t("sauces"))} : ${c.sauces.map(s => esc(t(`sauce_${s}`))).join(" + ")}`);
+        if (c.formula === "menu") opts.push(esc(t("menu_upgrade")));
+        if (c.note) opts.push(`✎ ${esc(c.note)}`);
+        const item = allMenu.find(i => i.id === c.id) || { name: c.name, category: "" };
+        return `
+          <div class="cart-row">
+            ${mediaHTML(item, "cart-media")}
+            <div class="cart-info">
+              <strong lang="fr">${c.qty}× ${esc(c.name)}</strong>
+              ${opts.length ? `<div class="note">${opts.join(" · ")}</div>` : ""}
+              <div class="sub">${fmtMoney(c.unitPrice * c.qty)}</div>
+            </div>
+            <div class="cart-qty">
+              <button class="qty-btn sm" onclick="updateCartItemQty(${idx}, -1)" aria-label="−">−</button>
+              <button class="qty-btn sm" onclick="updateCartItemQty(${idx}, 1)" aria-label="+">+</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+    function openCartDrawer() {
+      renderCartItems();
+      $("btn-submit-order").disabled = !CAN_ORDER;
+      if (CAN_ORDER) pollTableOrders();
+      $("cart-sheet").classList.add("open");
+    }
+    function closeCartDrawer() { $("cart-sheet").classList.remove("open"); }
     function updateCartItemQty(idx, delta) {
+      if (!cart[idx]) return;
       cart[idx].qty += delta;
       if (cart[idx].qty <= 0) cart.splice(idx, 1);
       updateCartUI();
-      openCartDrawer();
+      renderCartItems();
     }
 
-    function formatOrderState(status) {
+    /* ==========================================================
+       ORDER TRACKING — Reçue → En préparation → Prête
+       ========================================================== */
+    function orderState(status) {
       const s = (status || "pending").toLowerCase();
-      if (s === "pending") return { label: "⏳ En attente Caisse", badgeClass: "state-pending", desc: "Commande transmise à la caisse pour validation.", step: 1 };
-      if (s === "approved" || s === "in_kitchen" || s === "preparing") return { label: "👨‍🍳 En Cuisine", badgeClass: "state-kitchen", desc: "Validée ! Nos chefs préparent votre commande.", step: 2 };
-      if (s === "ready" || s === "served" || s === "completed") return { label: "✨ Prête / Servie", badgeClass: "state-ready", desc: "Votre commande est prête et arrive à votre table !", step: 3 };
-      if (s === "rejected" || s === "cancelled") return { label: "✕ Annulée", badgeClass: "state-rejected", desc: "Commande annulée par la caisse.", step: 0 };
-      return { label: status, badgeClass: "state-pending", desc: "", step: 1 };
+      if (s === "pending") return { key: "pending", cls: "state-pending", step: 1 };
+      if (["approved", "in_kitchen", "preparing"].includes(s)) return { key: "kitchen", cls: "state-kitchen", step: 2 };
+      if (["ready", "served", "completed", "paid"].includes(s)) return { key: "ready", cls: "state-ready", step: 3 };
+      if (["rejected", "cancelled"].includes(s)) return { key: "cancelled", cls: "state-rejected", step: 0 };
+      return { key: "pending", cls: "state-pending", step: 1 };
+    }
+    const STEP_PCT = { 0: 0, 1: 12, 2: 55, 3: 100 };
+
+    function renderOrderCard(order, slotId) {
+      const st = orderState(order.status);
+      const pct = STEP_PCT[st.step];
+      const from = slotId && trackerPct[slotId] !== undefined ? trackerPct[slotId] : pct;
+      if (slotId) trackerPct[slotId] = pct;
+      const step = n => st.step > n ? "done" : st.step === n ? "current" : "";
+      return `
+        <div class="order-card ${st.key === "cancelled" ? "is-cancelled" : ""}" data-pct="${pct}">
+          <div class="order-top">
+            <div>
+              <div class="order-no">${esc(t("order", { id: order.id }))}</div>
+              <div class="order-desc">${esc(t(`st_${st.key}_desc`))}</div>
+            </div>
+            <span class="state-badge ${st.cls}">${esc(t(`st_${st.key}`))}</span>
+          </div>
+          <div class="order-items"><span lang="fr">${esc(order.items)}</span> · <strong>${fmtMoney(order.total_price)}</strong></div>
+          <div class="status-track"><div class="status-fill" style="width:${from}%"></div></div>
+          <div class="steps">
+            <div class="step ${step(1)}"><i></i>${esc(t("step_1"))}</div>
+            <div class="step ${step(2)}"><i></i>${esc(t("step_2"))}</div>
+            <div class="step ${st.step >= 3 ? "current" : ""}"><i></i>${esc(t("step_3"))}</div>
+          </div>
+        </div>`;
     }
 
-    function renderOrderTrackerCard(order) {
-      const st = formatOrderState(order.status);
-      return `
-        <div class="order-status-card">
-          <div class="order-status-top">
-            <div>
-              <div style="font-size:11px; color:#d4b06a; font-weight:800; letter-spacing:0.12em;">COMMANDE #${order.id}</div>
-              <div style="font-size:13px; color:#dce4e1; margin-top:2px;">${st.desc}</div>
-            </div>
-            <span class="order-state-badge ${st.badgeClass}">${st.label}</span>
-          </div>
-          <div style="font-size:12px; color:#a8b8b3; margin-bottom:8px;">${order.items} • <strong style="color:#fff;">${order.total_price} DA</strong></div>
-          <div class="order-steps-bar">
-            <div class="o-step ${st.step >= 1 ? (st.step === 1 ? 'current' : 'done') : ''}">1. Caisse</div>
-            <div class="o-step ${st.step >= 2 ? (st.step === 2 ? 'current' : 'done') : ''}">2. Cuisine</div>
-            <div class="o-step ${st.step >= 3 ? 'current' : ''}">3. Prête</div>
-          </div>
-        </div>
-      `;
+    function animateFills(root) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        root.querySelectorAll(".order-card").forEach(c => {
+          const fill = c.querySelector(".status-fill");
+          if (fill) fill.style.width = `${c.dataset.pct}%`;
+        });
+      }));
+    }
+
+    let lastTrackerSig = "";
+    function renderTrackers(force) {
+      const finished = ["served", "completed", "paid", "rejected", "cancelled"];
+      const active = lastOrders.filter(o => !finished.includes((o.status || "").toLowerCase()));
+      const latest = active[0] || lastOrders[0];
+      const sig = `${LANG}|` + lastOrders.map(o => `${o.id}:${o.status}`).join(",");
+      if (!force && sig === lastTrackerSig) return;
+      lastTrackerSig = sig;
+      ["live-order-tracker", "stage-order-tracker"].forEach(id => {
+        const slot = $(id);
+        slot.innerHTML = latest ? renderOrderCard(latest, id) : "";
+        slot.style.display = latest ? "block" : "none";
+        animateFills(slot);
+      });
+      const drawer = $("drawer-active-orders");
+      drawer.innerHTML = lastOrders.length ? `
+        <div class="orders-title">${esc(t("your_orders", { table: tableName() }))}</div>
+        <div class="orders-stack">${lastOrders.slice(0, 3).map(o => renderOrderCard(o, null)).join("")}</div>` : "";
+    }
+
+    /* The signed token was revoked (cashier regenerated this table's QR): reload shows the lock screen. */
+    function handleForbidden(res) {
+      if (res.status === 403) { window.location.reload(); return true; }
+      return false;
     }
 
     async function pollTableOrders() {
+      if (!CAN_ORDER) return;
       try {
-        const res = await fetch(`/api/orders/table/${TABLE_NUM}`);
-        if (!res.ok) return;
+        const res = await fetch(`/api/orders/table/${TABLE_NUM}?token=${encodeURIComponent(TABLE_TOKEN)}`, { cache: "no-store" });
+        if (handleForbidden(res) || !res.ok) return;
         const orders = await res.json();
-
         for (const o of orders) {
           if (lastKnownStatuses[o.id] && lastKnownStatuses[o.id] !== o.status) {
-            const st = formatOrderState(o.status);
-            showToast(`Commande #${o.id} : ${st.label}`);
+            showToast(t("status_toast", { id: o.id, label: t(`st_${orderState(o.status).key}`) }));
           }
           lastKnownStatuses[o.id] = o.status;
         }
-
-        const activeOrders = orders.filter(o => !["served", "completed", "rejected", "cancelled"].includes((o.status || "").toLowerCase()));
-        const latest = activeOrders[0] || orders[0];
-
-        const portalTracker = document.getElementById("live-order-tracker");
-        const stageTracker = document.getElementById("stage-order-tracker");
-        if (latest) {
-          const cardHtml = renderOrderTrackerCard(latest);
-          portalTracker.innerHTML = cardHtml;
-          portalTracker.style.display = "block";
-          stageTracker.innerHTML = cardHtml;
-          stageTracker.style.display = "block";
-        } else {
-          portalTracker.style.display = "none";
-          stageTracker.style.display = "none";
-        }
-
-        const drawerBox = document.getElementById("drawer-active-orders");
-        drawerBox.innerHTML = orders.length > 0 ? `
-          <div style="font-size:12px; font-weight:800; letter-spacing:0.12em; color:#566460; text-transform:uppercase; margin-bottom:10px;">
-            État de vos commandes (Table ${TABLE_NUM})
-          </div>
-          <div style="display:flex; flex-direction:column; gap:10px;">
-            ${orders.slice(0, 3).map(renderOrderTrackerCard).join("")}
-          </div>
-        ` : "";
-      } catch (e) {}
+        lastOrders = orders;
+        renderTrackers(false);
+      } catch (e) { /* offline: keep last known state */ }
     }
 
     async function submitCustomerOrder() {
-      if (cart.length === 0) {
-        showToast("Ajoutez d'abord un plat à votre panier");
-        return;
-      }
-      const btn = document.getElementById("btn-submit-order");
+      if (!CAN_ORDER) { showToast(t("no_table_notice")); return; }
+      if (cart.length === 0) { showToast(t("cart_empty_toast")); return; }
+      const btn = $("btn-submit-order");
       btn.disabled = true;
-      btn.textContent = "Envoi en cours...";
-
-      const summary = cart.map(c => `${c.qty}x ${c.name}${c.note ? ` (${c.note})` : ""}`).join(", ");
-      const total = cart.reduce((s, c) => s + c.unitPrice * c.qty, 0);
-
+      btn.firstElementChild.textContent = t("sending");
       try {
         const res = await fetch("/api/orders", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ table_number: TABLE_NUM, items: summary, total_price: total, notes: "" })
+          body: JSON.stringify({
+            table_number: TABLE_NUM,
+            token: TABLE_TOKEN,
+            items: cart.map(lineString).join(", "),
+            total_price: cartTotal(),
+            notes: ""
+          })
         });
-        if (res.ok) {
-          const data = await res.json();
-          lastKnownStatuses[data.order_id] = "pending";
-          cart = [];
-          updateCartUI();
-          closeCartDrawer();
-          await pollTableOrders();
-          playCinematic({
-            title: `COMMANDE #${data.order_id}`,
-            sub: "En attente de validation à la caisse",
-            kicker: `TABLE N° ${TABLE_NUM}`,
-            iconSvg: `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#d4b06a" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`,
-            sparkColor: "#d4b06a"
-          });
-        }
+        if (handleForbidden(res)) return;
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        lastKnownStatuses[data.order_id] = "pending";
+        cart = [];
+        updateCartUI();
+        closeCartDrawer();
+        await pollTableOrders();
+        playCinematic({
+          title: t("order", { id: data.order_id }),
+          sub: t("cine_order_sub"),
+          kicker: `VIP · ${tableName()}`,
+          iconHtml: ICONS.check,
+          sparkColor: "#d4b06a"
+        });
       } catch (e) {
-        showToast("Erreur de connexion au serveur");
+        showToast(t("net_err"));
       } finally {
         btn.disabled = false;
-        btn.textContent = "✅ Envoyer en Cuisine";
+        btn.firstElementChild.textContent = t("send");
       }
     }
 
     async function callWaiter() {
+      if (!CAN_ORDER) { showToast(t("no_table_notice")); return; }
+      const btn = $("btn-waiter");
+      btn.classList.add("ringing");
+      setTimeout(() => btn.classList.remove("ringing"), 1200);
       try {
-        await fetch(`/api/tables/call/${TABLE_NUM}`, { method: "POST" });
-        showToast(`🔔 Un serveur a été appelé pour la Table ${TABLE_NUM}`);
+        const res = await fetch("/api/call-waiter", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ table_number: TABLE_NUM, token: TABLE_TOKEN })
+        });
+        if (handleForbidden(res)) return;
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        showToast(t("waiter_called", { table: tableName() }));
       } catch (e) {
-        showToast("Impossible de joindre le comptoir");
+        showToast(t("waiter_err"));
       }
     }
 
     function showToast(msg) {
-      const t = document.getElementById("toast-msg");
-      t.textContent = msg;
-      t.style.display = "block";
+      const el = $("toast-msg");
+      el.textContent = msg;
+      el.classList.remove("show");
+      void el.offsetWidth;
+      el.classList.add("show");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { t.style.display = "none"; }, 2800);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
     }
 
-    async function boot() {
-      setBackdropVisuals(WELCOME_BACKDROP);
-      animateCanvas();
+    /* ==========================================================
+       BOOT
+       ========================================================== */
+    async function loadPhotoManifest() {
       try {
-        const res = await fetch("/api/menu");
+        const res = await fetch("/static/img/food/manifest.json", { cache: "no-cache" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === "object") PHOTO_MANIFEST = data;
+        }
+      } catch (e) { /* no photos yet: SVG art is used */ }
+    }
+
+    async function loadMenu() {
+      menuState = "loading";
+      renderCategoryPortal();
+      try {
+        const res = await fetch("/api/menu", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         allMenu = await res.json();
-        categories = [...new Set(allMenu.map(i => i.category))];
-        renderCategoryPortal();
+        const present = [...new Set(allMenu.map(i => i.category))];
+        const rank = c => { const k = CATEGORY_ORDER.indexOf(c); return k === -1 ? 999 : k; };
+        categories = present.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, "fr"));
+        menuState = "ready";
       } catch (e) {
         console.error(e);
+        menuState = "error";
       }
-      await pollTableOrders();
-      setInterval(pollTableOrders, 4000);
+      renderCategoryPortal();
+      if (currentCategory) { renderCapsuleBar(); renderItemsList(); }
+    }
+
+    function boot() {
+      ParadiseBrand.mount();
+      $("bg-rosette").innerHTML = ParadiseBrand.rosetteSVG();
+      document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", () => applyLanguage(b.dataset.lang)));
+      $("dish-search").addEventListener("input", () => {
+        if ($("dish-search").value.trim().length === 0 && !currentCategory) return;
+        renderItemsList();
+      });
+      applyLanguage(LANG);
+      runIntro();
+      setBackdrop(HOME_VIS);
+      animateCanvas();
+      loadPhotoManifest().then(() => loadMenu());
+      if (document.fonts) document.fonts.ready.then(() => moveGlider(true));
+      if (CAN_ORDER) {
+        pollTableOrders();
+        setInterval(pollTableOrders, 4000);
+      }
     }
 
     boot();
   </script>
 </body>
 </html>
-EOF

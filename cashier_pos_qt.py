@@ -18,22 +18,37 @@ Usage:
 
 import argparse
 import csv
+import html
 import json
 import math
 import os
 import random
 import re
 import sqlite3
+import struct
 import sys
+import time
+import urllib.error
 import urllib.request
+import wave
 from datetime import datetime, timedelta
 
-from PySide6.QtCore import QEasingCurve, QPointF, QPropertyAnimation, QRectF, Qt, QThread, QTimer, Signal
+from PySide6.QtCore import (
+    QEasingCurve, QMarginsF, QParallelAnimationGroup, QPointF, QPropertyAnimation, QRectF, QSizeF, Qt, QThread,
+    QTimer, QUrl, Signal,
+)
 from PySide6.QtGui import (
     QBrush,
     QColor,
+    QDesktopServices,
     QFont,
+    QFontDatabase,
     QIcon,
+    QImage,
+    QPageLayout,
+    QPageSize,
+    QPixmap,
+    QTextDocument,
     QKeySequence,
     QLinearGradient,
     QPainter,
@@ -42,6 +57,14 @@ from PySide6.QtGui import (
     QShortcut,
 )
 from PySide6.QtPrintSupport import QPrintDialog, QPrinter
+from PySide6.QtSvg import QSvgRenderer
+
+try:
+    from PySide6.QtMultimedia import QSoundEffect
+except ImportError:  # Qt Multimedia not installed: fall back to the system beep
+    QSoundEffect = None
+
+import table_security as ts
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -71,9 +94,119 @@ from PySide6.QtWidgets import (
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "paradise_v2.db")
+DB_PATH = os.environ.get("PARADISE_DB_PATH", os.path.join(BASE_DIR, "paradise_v2.db"))
 ICON_PATH = os.path.join(BASE_DIR, "paradise_icon.png")
 DEFAULT_CLOUD_URL = "https://paradise-restaurant-qr.onrender.com"
+CREST_SVG_PATH = os.path.join(BASE_DIR, "static", "crest.svg")
+FONT_DIR = os.path.join(BASE_DIR, "assets", "fonts")
+
+
+# ==============================================================================
+# 0. BRAND & ORDER-TEXT HELPERS
+# ==============================================================================
+def crest_pixmap(height: int, dpr: float = 2.0) -> QPixmap:
+    """The gold P-monogram crest (static/crest.svg) as a crisp pixmap."""
+    w = int(round(height * 200 / 240))
+    pm = QPixmap(int(w * dpr), int(height * dpr))
+    pm.fill(Qt.GlobalColor.transparent)
+    if os.path.exists(CREST_SVG_PATH):
+        painter = QPainter(pm)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        QSvgRenderer(CREST_SVG_PATH).render(painter, QRectF(0, 0, w * dpr, height * dpr))
+        painter.end()
+    pm.setDevicePixelRatio(dpr)
+    return pm
+
+
+def crest_image(height: int) -> QImage:
+    return crest_pixmap(height, 1.0).toImage()
+
+
+def split_order_items(items: str) -> list[dict]:
+    """Parse the order text written by the customer page / cashiers.
+
+    "2x Burger Paradise (V-H 200g) [Sauce: Algérienne + Harissa · Menu Frites + Boisson · Note: bien cuit], 1x Eau"
+    -> [{"qty": 2, "name": "Burger Paradise (V-H 200g)", "options": ["Sauce: …", "Menu Frites + Boisson", "Note: …"]},
+        {"qty": 1, "name": "Eau", "options": []}]
+    """
+    parts, cur, depth = [], [], 0
+    for ch in str(items or ""):
+        if ch in "[(":
+            depth += 1
+        elif ch in "])":
+            depth = max(0, depth - 1)
+        if ch == "," and depth == 0:
+            parts.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    parts.append("".join(cur))
+    out = []
+    for raw in parts:
+        raw = raw.strip()
+        if not raw:
+            continue
+        options: list[str] = []
+        m = re.match(r"^(.*?)\s*\[(.*)\]\s*$", raw)
+        if m:
+            raw = m.group(1).strip()
+            options = [o.strip() for o in m.group(2).split("·") if o.strip()]
+        q = re.match(r"^(\d+)\s*x\s+(.+)$", raw, re.IGNORECASE)
+        qty, name = (int(q.group(1)), q.group(2).strip()) if q else (1, raw)
+        out.append({"qty": qty, "name": name, "options": options})
+    return out
+
+
+def _chime_wav_path() -> str:
+    """Synthesise (once) a soft two-tone bell for new orders and waiter calls."""
+    cache_dir = os.path.join(os.path.expanduser("~"), ".cache", "paradise_pos")
+    path = os.path.join(cache_dir, "chime_v1.wav")
+    if os.path.exists(path):
+        return path
+    os.makedirs(cache_dir, exist_ok=True)
+    rate, dur = 44100, 1.5
+    notes = ((0.0, 1318.5), (0.17, 1760.0))  # E6 then A6
+    frames = bytearray()
+    for i in range(int(rate * dur)):
+        t = i / rate
+        v = 0.0
+        for start, f in notes:
+            if t >= start:
+                tt = t - start
+                env = math.exp(-tt * 3.4) * min(1.0, tt * 250)
+                v += env * (0.55 * math.sin(2 * math.pi * f * tt)
+                            + 0.20 * math.sin(2 * math.pi * f * 2.76 * tt) * math.exp(-tt * 6)
+                            + 0.10 * math.sin(2 * math.pi * f * 5.40 * tt) * math.exp(-tt * 9))
+        frames += struct.pack("<h", int(max(-1.0, min(1.0, v * 0.34)) * 32767))
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(bytes(frames))
+    return path
+
+
+class BellChime:
+    def __init__(self, parent=None):
+        self._last = 0.0
+        self._effect = None
+        if QSoundEffect is not None:
+            try:
+                self._effect = QSoundEffect(parent)
+                self._effect.setSource(QUrl.fromLocalFile(_chime_wav_path()))
+                self._effect.setVolume(0.6)
+            except Exception:
+                self._effect = None
+
+    def play(self):
+        now = time.monotonic()
+        if now - self._last < 1.2:
+            return
+        self._last = now
+        if self._effect is not None and self._effect.status() != QSoundEffect.Status.Error:
+            self._effect.play()
+        else:
+            QApplication.beep()
 
 
 # ==============================================================================
@@ -224,6 +357,19 @@ I18N = {
         "btn_save": "Enregistrer",
         "btn_cancel": "Annuler",
         "confirm_delete": "Confirmer la suppression définitive ?",
+        "btn_regen_qr": "🔐 Régénérer QR Table",
+        "regen_title": "Régénérer le QR code d'une table",
+        "regen_desc": "Invalide immédiatement l'ancien QR code de la table choisie (photo, copie, farce depuis l'extérieur…) et crée un nouveau lien signé. Réimprimez ensuite la nouvelle carte.",
+        "regen_table": "Table :",
+        "regen_btn": "Régénérer QR Table",
+        "regen_confirm": "Invalider le QR code actuel de la table {n} ?\nL'ancienne carte imprimée ne fonctionnera plus.",
+        "regen_done": "✅ Table {n} : nouveau QR code généré.",
+        "regen_env": "Render : pour conserver ce changement après un redémarrage, réglez PARADISE_TABLE_VERSIONS = {env}",
+        "regen_fail": "Échec de la régénération : {err}",
+        "btn_print_card": "🖨️ Imprimer la carte",
+        "btn_open_folder": "📂 Dossier QR",
+        "order_refused": "Commande refusée par le serveur :\n{err}\n\nVérifiez la clé personnel (PARADISE_STAFF_KEY).",
+        "receipt_thanks": "Merci de votre visite !",
     },
     "en": {
         "app_title": "PARADISE RESTAURANT — Cashier & POS Workspace",
@@ -361,6 +507,19 @@ I18N = {
         "btn_save": "Save",
         "btn_cancel": "Cancel",
         "confirm_delete": "Confirm permanent deletion?",
+        "btn_regen_qr": "🔐 Regenerate Table QR",
+        "regen_title": "Regenerate a table QR code",
+        "regen_desc": "Instantly invalidates the selected table's old QR code (photo, copy, outside prank…) and creates a new signed link. Then print the new card.",
+        "regen_table": "Table:",
+        "regen_btn": "Regenerate Table QR",
+        "regen_confirm": "Invalidate the current QR code of table {n}?\nThe old printed card will stop working.",
+        "regen_done": "✅ Table {n}: new QR code generated.",
+        "regen_env": "Render: to keep this change after a restart, set PARADISE_TABLE_VERSIONS = {env}",
+        "regen_fail": "Regeneration failed: {err}",
+        "btn_print_card": "🖨️ Print card",
+        "btn_open_folder": "📂 QR folder",
+        "order_refused": "The server refused the order:\n{err}\n\nCheck the staff key (PARADISE_STAFF_KEY).",
+        "receipt_thanks": "Thank you for your visit!",
     },
     "ar": {
         "app_title": "PARADISE RESTAURANT — مساحة الكاشير والإدارة",
@@ -498,6 +657,19 @@ I18N = {
         "btn_save": "حفظ",
         "btn_cancel": "إغلاق",
         "confirm_delete": "تأكيد الحذف النهائي؟",
+        "btn_regen_qr": "🔐 إعادة توليد QR الطاولة",
+        "regen_title": "إعادة توليد رمز QR لطاولة",
+        "regen_desc": "يُبطل فوراً رمز QR القديم للطاولة المختارة (صورة، نسخة، مزحة من الخارج…) وينشئ رابطاً موقَّعاً جديداً. ثم اطبع البطاقة الجديدة.",
+        "regen_table": "الطاولة:",
+        "regen_btn": "إعادة توليد QR الطاولة",
+        "regen_confirm": "إبطال رمز QR الحالي للطاولة {n}؟\nلن تعمل البطاقة المطبوعة القديمة بعد الآن.",
+        "regen_done": "✅ الطاولة {n}: تمّ توليد رمز QR جديد.",
+        "regen_env": "Render: للاحتفاظ بهذا التغيير بعد إعادة التشغيل اضبط PARADISE_TABLE_VERSIONS = {env}",
+        "regen_fail": "فشلت إعادة التوليد: {err}",
+        "btn_print_card": "🖨️ طباعة البطاقة",
+        "btn_open_folder": "📂 مجلد QR",
+        "order_refused": "رفض الخادم الطلب:\n{err}\n\nتحقّق من مفتاح الموظفين (PARADISE_STAFF_KEY).",
+        "receipt_thanks": "شكراً لزيارتكم!",
     },
 }
 
@@ -672,10 +844,19 @@ class CinematicEntranceOverlay(QWidget):
             p.setPen(Qt.PenStyle.NoPen)
             p.drawEllipse(crest_rect)
 
-        p.setPen(QColor(235, 208, 148, crest_alpha))
-        mono_font = QFont("DejaVu Serif", 42, QFont.Weight.Bold)
-        p.setFont(mono_font)
-        p.drawText(crest_rect, Qt.AlignmentFlag.AlignCenter, "P")
+        if os.path.exists(CREST_SVG_PATH):
+            if not hasattr(self, "_crest_renderer"):
+                self._crest_renderer = QSvgRenderer(CREST_SVG_PATH)
+            ch = crest_radius * 1.45
+            cw = ch * 200 / 240
+            p.save()
+            p.setOpacity(crest_alpha / 255.0)
+            self._crest_renderer.render(p, QRectF(cx - cw / 2, (cy - 58.0) - ch / 2 - 2, cw, ch))
+            p.restore()
+        else:
+            p.setPen(QColor(235, 208, 148, crest_alpha))
+            p.setFont(QFont("DejaVu Serif", 42, QFont.Weight.Bold))
+            p.drawText(crest_rect, Qt.AlignmentFlag.AlignCenter, "P")
 
         # 4. Title & Subtitle Staggered Reveal
         title_t = self._ease_out_cubic(max(0.0, (t_sec - 0.35) / 0.85))
@@ -769,8 +950,10 @@ class CinematicEntranceOverlay(QWidget):
 # 3. DATA ACCESS LAYER (DIRECT LOCAL SQLITE + OPTIONAL CLOUD REST API)
 # ==============================================================================
 class POSDataStore:
-    def __init__(self, cloud_url: str | None = None):
+    def __init__(self, cloud_url: str | None = None, staff_key: str | None = None):
         self.cloud_url = cloud_url.rstrip("/") if cloud_url else None
+        # Cashier requests prove they come from staff (customers need a signed table token instead).
+        self.staff_key = staff_key or os.environ.get("PARADISE_STAFF_KEY") or ts.staff_key()
         if not self.cloud_url:
             self._init_local_db()
 
@@ -894,9 +1077,33 @@ class POSDataStore:
         url = f"{self.cloud_url}{path}"
         data = json.dumps(payload).encode("utf-8") if payload is not None else None
         headers = {"Content-Type": "application/json"} if payload is not None else {}
+        if self.staff_key:
+            headers["X-Staff-Key"] = self.staff_key
         req = urllib.request.Request(url, data=data, headers=headers, method=method)
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            return json.loads(resp.read().decode("utf-8"))
+        try:
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", "replace")[:200]
+            raise RuntimeError(f"HTTP {e.code} {detail}") from e
+
+    # ---- signed table QR codes ----
+    def public_base_url(self) -> str:
+        return self.cloud_url or ts.PUBLIC_BASE_URL
+
+    def regenerate_table(self, table: int) -> dict:
+        """Invalidate a table's QR code and return its new signed URL."""
+        if self.cloud_url:
+            res = self._http_json(f"/api/admin/tables/{table}/regenerate", "POST")
+            ts.set_version(table, int(res["version"]))  # keep the local QR generator in step
+            return res
+        version = ts.rotate(table)
+        return {
+            "table": table,
+            "version": version,
+            "url": ts.table_url(table),
+            "versions_env": ts.versions_env_string(),
+        }
 
     def get_menu(self) -> list[dict]:
         if self.cloud_url:
@@ -1357,6 +1564,12 @@ class ParadisePOSMainWindow(QMainWindow):
         self.cart: list[dict] = []
         self.selected_cat = "ALL"
         self.last_known_order_id = 0
+        self.last_known_alert_id = 0
+        self._seen_card_ids: set[int] = set()
+        self._fresh_until: dict[int, float] = {}
+        self._card_anims: list = []
+        self._lanes_rendered_once = False
+        self.chime = BellChime(self)
 
         self.setMinimumSize(1160, 740)
         if os.path.exists(ICON_PATH):
@@ -1432,10 +1645,11 @@ class ParadisePOSMainWindow(QMainWindow):
         self.btn_home.clicked.connect(lambda: self.navigate_to(0))
         top_lay.addWidget(self.btn_home)
 
-        emblem = QLabel("P")
-        emblem.setObjectName("BrandEmblem")
-        emblem.setFixedSize(42, 42)
+        emblem = QLabel()
+        emblem.setObjectName("BrandCrest")
+        emblem.setFixedSize(40, 48)
         emblem.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        emblem.setPixmap(crest_pixmap(46))
 
         brand_col = QVBoxLayout()
         brand_col.setSpacing(1)
@@ -1462,6 +1676,12 @@ class ParadisePOSMainWindow(QMainWindow):
         self.btn_intro.setMinimumHeight(40)
         self.btn_intro.clicked.connect(self.replay_cinematic_entrance)
         top_lay.addWidget(self.btn_intro)
+
+        self.btn_regen_qr = QPushButton()
+        self.btn_regen_qr.setObjectName("QrBtn")
+        self.btn_regen_qr.setMinimumHeight(40)
+        self.btn_regen_qr.clicked.connect(self.open_regenerate_qr_dialog)
+        top_lay.addWidget(self.btn_regen_qr)
 
         self.btn_top_calc = QPushButton()
         self.btn_top_calc.setObjectName("GoldBtn")
@@ -1996,6 +2216,7 @@ class ParadisePOSMainWindow(QMainWindow):
         self.btn_home.setText(self.tr_text("btn_home"))
         self.btn_home.setVisible(self.stack.currentIndex() != 0)
         self.btn_intro.setText(self.tr_text("btn_intro"))
+        self.btn_regen_qr.setText(self.tr_text("btn_regen_qr"))
         self.lbl_tagline.setText(self.tr_text("brand_tagline"))
         self.lbl_mode_badge.setText(
             self.tr_text("mode_cloud") if self.store.cloud_url else self.tr_text("mode_local")
@@ -2101,11 +2322,22 @@ class ParadisePOSMainWindow(QMainWindow):
         self.on_live_data_synced(self.store.get_orders(), self.store.get_alerts(), initial=False)
 
     def on_live_data_synced(self, orders: list[dict], alerts: list[dict], initial: bool = False):
+        ring = False
         if orders:
             max_id = max(o["id"] for o in orders)
             if not initial and self.last_known_order_id > 0 and max_id > self.last_known_order_id:
-                QApplication.beep()
-            self.last_known_order_id = max_id
+                ring = True
+                for o in orders:
+                    if o["id"] > self.last_known_order_id:
+                        self._fresh_until[o["id"]] = time.monotonic() + 8.0
+            self.last_known_order_id = max(max_id, self.last_known_order_id)
+        if alerts:
+            max_alert = max(a["id"] for a in alerts)
+            if not initial and max_alert > self.last_known_alert_id:
+                ring = True
+            self.last_known_alert_id = max(max_alert, self.last_known_alert_id)
+        if ring:
+            self.chime.play()
 
         self.orders_list = orders
         self.alerts_list = alerts
@@ -2327,7 +2559,11 @@ class ParadisePOSMainWindow(QMainWindow):
         notes = self.input_kitchen_note.text().strip()
         tot = self.cart_total()
 
-        created = self.store.create_order(table_num, items_str, tot, notes, order_type)
+        try:
+            created = self.store.create_order(table_num, items_str, tot, notes, order_type)
+        except Exception as e:
+            QMessageBox.critical(self, "PARADISE", self.tr_text("order_refused").replace("{err}", str(e)))
+            return
         receipt_data = {
             "id": created.get("order_id", "?"),
             "table_number": table_num,
@@ -2373,9 +2609,10 @@ class ParadisePOSMainWindow(QMainWindow):
             top.addWidget(QLabel(f"🕒 {str(o['created_at'])[11:16]}"))
             c_lay.addLayout(top)
 
-            lbl_items = QLabel(o["items"])
+            lbl_items = QLabel(self._items_rich_html(o["items"]))
+            lbl_items.setTextFormat(Qt.TextFormat.RichText)
             lbl_items.setWordWrap(True)
-            lbl_items.setStyleSheet("color: #f4f1ea; font-size: 13.5px; line-height: 1.4;")
+            lbl_items.setStyleSheet("color: #f4f1ea; font-size: 13.5px;")
             c_lay.addWidget(lbl_items)
 
             if o.get("notes"):
@@ -2432,10 +2669,56 @@ class ParadisePOSMainWindow(QMainWindow):
             btns.addWidget(b_can)
 
             c_lay.addLayout(btns)
+            if self._fresh_until.get(oid, 0) > time.monotonic():
+                card.setProperty("fresh", True)
             lanes[st].addWidget(card)
+            if self._lanes_rendered_once and oid not in self._seen_card_ids:
+                self._animate_card_entrance(card)
+            self._seen_card_ids.add(oid)
 
         for lay in lanes.values():
             lay.addStretch()
+        self._lanes_rendered_once = True
+
+    def _items_rich_html(self, items: str) -> str:
+        rows = []
+        for it in split_order_items(items):
+            rows.append(
+                f"<div style='margin:1px 0;'><b style='color:#ebd094;'>{it['qty']}×</b> {html.escape(it['name'])}</div>"
+            )
+            for opt in it["options"]:
+                color = "#f5b971" if opt.lower().startswith("note") else "#d4b06a"
+                rows.append(
+                    f"<div style='margin:0 0 1px 18px; color:{color}; font-size:12px;'>↳ {html.escape(opt)}</div>"
+                )
+        return "".join(rows) or html.escape(str(items or ""))
+
+    def _animate_card_entrance(self, card: QFrame):
+        """Fade + unfold a newly arrived order card (GPU-light: opacity + height)."""
+        effect = QGraphicsOpacityEffect(card)
+        effect.setOpacity(0.0)
+        card.setGraphicsEffect(effect)
+        target_h = max(card.sizeHint().height(), 120) + 40
+        fade = QPropertyAnimation(effect, b"opacity", card)
+        fade.setDuration(520)
+        fade.setStartValue(0.0)
+        fade.setEndValue(1.0)
+        fade.setEasingCurve(QEasingCurve.Type.OutCubic)
+        grow = QPropertyAnimation(card, b"maximumHeight", card)
+        grow.setDuration(460)
+        grow.setStartValue(0)
+        grow.setEndValue(target_h)
+        grow.setEasingCurve(QEasingCurve.Type.OutBack)
+        group = QParallelAnimationGroup(card)
+        group.addAnimation(fade)
+        group.addAnimation(grow)
+
+        def _done():
+            card.setMaximumHeight(16777215)
+            card.setGraphicsEffect(None)
+
+        group.finished.connect(_done)
+        group.start()
 
     def _change_order_status(self, order_id: int, status: str):
         self.store.update_order_status(order_id, status)
@@ -2726,13 +3009,8 @@ class ParadisePOSMainWindow(QMainWindow):
 
         counts: dict[str, int] = {}
         for o in rows:
-            for part in str(o.get("items") or "").split(","):
-                part = part.strip()
-                m = re.match(r"^(\d+)x\s+(.+)$", part, re.IGNORECASE)
-                if m:
-                    counts[m.group(2).strip()] = counts.get(m.group(2).strip(), 0) + int(m.group(1))
-                elif part:
-                    counts[part] = counts.get(part, 0) + 1
+            for it in split_order_items(o.get("items")):
+                counts[it["name"]] = counts.get(it["name"], 0) + it["qty"]
 
         while self.top_dishes_box.count():
             item = self.top_dishes_box.takeAt(0)
@@ -2801,63 +3079,202 @@ class ParadisePOSMainWindow(QMainWindow):
         lay.addWidget(calc)
         dlg.exec()
 
+    def _receipt_html(self, receipt: dict) -> str:
+        esc = html.escape
+        ch_txt = "COMPTOIR / EMPORTER" if receipt["table_number"] == 0 else f"TABLE N° {receipt['table_number']:02d}"
+        rows = []
+        if receipt.get("items_lines"):
+            for c in receipt["items_lines"]:
+                rows.append((c["qty"], c["name"], [], c.get("price", 0) * c["qty"]))
+        else:
+            for it in split_order_items(receipt.get("items_str", "")):
+                rows.append((it["qty"], it["name"], it["options"], None))
+        body = []
+        for qty, name, opts, amount in rows:
+            amt = f"{int(round(amount))} DA" if amount is not None else ""
+            body.append(
+                f"<tr><td style='padding-top:3px;'><b>{qty}×</b> {esc(name)}</td>"
+                f"<td align='right' style='padding-top:3px; white-space:nowrap;'>{amt}</td></tr>"
+            )
+            for opt in opts:
+                body.append(f"<tr><td colspan='2' style='padding-left:12px; font-size:8pt;'>+ {esc(opt)}</td></tr>")
+        note = f"<p style='margin:6px 0; font-size:8.5pt;'><b>Note :</b> {esc(receipt['notes'])}</p>" if receipt.get("notes") else ""
+        return f"""
+        <html><body style="font-family:'DejaVu Sans Mono','DejaVu Sans',monospace; font-size:9pt; color:#000;">
+          <div align="center">
+            <img src="paradise-crest" width="64" height="77"/><br/>
+            <span style="font-family:'{self._brand_family}', serif; font-size:15pt; font-weight:bold; letter-spacing:3px;">PARADISE</span><br/>
+            <span style="font-size:8pt; letter-spacing:2px;">RESTAURANT · TLEMCEN</span><br/>
+            <span style="font-size:8pt;">Tél : 054123455 · Cuisine 100 % halal</span>
+          </div>
+          <hr/>
+          <p style="margin:2px 0;"><b>Ticket #{esc(str(receipt['id']))}</b> — {esc(ch_txt)}<br/>
+          <span style="font-size:8pt;">{esc(str(receipt['created_at']))}</span></p>
+          <hr/>
+          <table width="100%" cellspacing="0" cellpadding="0">{''.join(body)}</table>
+          {note}
+          <hr/>
+          <table width="100%"><tr><td><b style="font-size:11pt;">TOTAL TTC</b></td>
+          <td align="right"><b style="font-size:11pt;">{int(round(receipt['total_price']))} DA</b></td></tr></table>
+          <hr/>
+          <p align="center" style="font-size:8.5pt;">{esc(self.tr_text('receipt_thanks'))}<br/>شكراً لزيارتكم</p>
+        </body></html>"""
+
+    def _receipt_document(self, receipt: dict) -> QTextDocument:
+        doc = QTextDocument()
+        doc.addResource(QTextDocument.ResourceType.ImageResource, QUrl("paradise-crest"), crest_image(154))
+        doc.setHtml(self._receipt_html(receipt))
+        return doc
+
+    @property
+    def _brand_family(self) -> str:
+        return QApplication.instance().property("paradise_brand_family") or "DejaVu Serif"
+
     def show_receipt_dialog(self, receipt: dict):
         dlg = QDialog(self)
         dlg.setWindowTitle(self.tr_text("receipt_preview"))
-        dlg.setFixedWidth(380)
+        dlg.setFixedWidth(400)
         lay = QVBoxLayout(dlg)
 
-        ch_txt = "COMPTOIR / EMPORTER" if receipt["table_number"] == 0 else f"TABLE N° {receipt['table_number']:02d}"
-        if receipt.get("items_lines"):
-            lines = "\n".join(
-                f"{c['qty']}x {c['name']:<22} {int(round(c['price'] * c['qty'])):>5} DA"
-                for c in receipt["items_lines"]
-            )
-        else:
-            lines = receipt["items_str"]
-
-        note_block = f"\nNote: {receipt['notes']}\n" if receipt.get("notes") else ""
-        ticket_text = (
-            "========================================\n"
-            "          PARADISE RESTAURANT           \n"
-            "          Tlemcen • 054123455           \n"
-            "========================================\n"
-            f"Ticket #{receipt['id']} — {ch_txt}\n"
-            f"Date : {receipt['created_at']}\n"
-            "----------------------------------------\n"
-            f"{lines}\n"
-            f"{note_block}"
-            "----------------------------------------\n"
-            f"TOTAL TTC : {int(round(receipt['total_price']))} DA\n"
-            "========================================\n"
-            "         Merci de votre visite !        \n"
-        )
-
-        editor = QTextEdit()
-        editor.setReadOnly(True)
-        editor.setFont(QFont("Monospace", 10))
-        editor.setStyleSheet("background: #ffffff; color: #111111; border-radius: 8px; padding: 12px;")
-        editor.setPlainText(ticket_text)
-        editor.setMinimumHeight(350)
-        lay.addWidget(editor)
+        viewer = QTextEdit()
+        viewer.setReadOnly(True)
+        viewer.setStyleSheet("background: #ffffff; color: #111111; border-radius: 8px; padding: 10px;")
+        viewer.setDocument(self._receipt_document(receipt))
+        viewer.setMinimumHeight(460)
+        lay.addWidget(viewer)
 
         btn_row = QHBoxLayout()
         b_close = QPushButton(self.tr_text("btn_close"))
         b_close.clicked.connect(dlg.close)
-
         b_print = QPushButton(self.tr_text("btn_print"))
         b_print.setObjectName("GoldBtn")
 
         def do_print():
             printer = QPrinter(QPrinter.PrinterMode.HighResolution)
+            printer.setPageSize(QPageSize(QSizeF(80, 297), QPageSize.Unit.Millimeter, "Ticket 80mm"))
+            printer.setPageMargins(QMarginsF(3, 3, 3, 3), QPageLayout.Unit.Millimeter)
             pdlg = QPrintDialog(printer, dlg)
             if pdlg.exec() == QDialog.DialogCode.Accepted:
-                editor.print_(printer)
+                self._receipt_document(receipt).print_(printer)
 
         b_print.clicked.connect(do_print)
         btn_row.addWidget(b_close)
         btn_row.addWidget(b_print)
         lay.addLayout(btn_row)
+        dlg.exec()
+
+    # ---------------------------------------------------------- signed table QR codes
+    def open_regenerate_qr_dialog(self):
+        import generate_qr_codes as gq  # lazy: pulls in the qrcode package
+
+        dlg = QDialog(self)
+        dlg.setWindowTitle(self.tr_text("regen_title"))
+        dlg.setMinimumWidth(700)
+        lay = QVBoxLayout(dlg)
+        lay.setSpacing(12)
+
+        title = QLabel(self.tr_text("regen_title"))
+        title.setObjectName("PanelTitle")
+        lay.addWidget(title)
+        desc = QLabel(self.tr_text("regen_desc"))
+        desc.setWordWrap(True)
+        desc.setStyleSheet("color: #b4c0bc; font-size: 13px;")
+        lay.addWidget(desc)
+
+        row = QHBoxLayout()
+        row.addWidget(QLabel(self.tr_text("regen_table")))
+        combo = QComboBox()
+        for n in range(ts.TABLE_MIN, ts.TABLE_MAX + 1):
+            combo.addItem(f"Table {n:02d}", n)
+        row.addWidget(combo, 1)
+        lay.addLayout(row)
+
+        preview = QLabel()
+        preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        preview.setMinimumHeight(430)
+        preview.setStyleSheet("background: #0e1513; border: 1px solid rgba(212,176,106,0.3); border-radius: 12px;")
+        lay.addWidget(preview)
+
+        status = QLabel()
+        status.setWordWrap(True)
+        status.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        status.setStyleSheet("color: #ebd094; font-size: 12.5px;")
+        lay.addWidget(status)
+
+        base_url = self.store.public_base_url()
+
+        def show_card():
+            n = combo.currentData()
+            path = gq.card_path(n)
+            if not os.path.exists(path):
+                path = gq.save_card(n, base_url)
+            pm = QPixmap(path)
+            dpr = self.devicePixelRatioF()
+            scaled = pm.scaled(int(300 * dpr), int(425 * dpr), Qt.AspectRatioMode.KeepAspectRatio,
+                               Qt.TransformationMode.SmoothTransformation)
+            scaled.setDevicePixelRatio(dpr)
+            preview.setPixmap(scaled)
+
+        def do_regenerate():
+            n = combo.currentData()
+            msg = self.tr_text("regen_confirm").replace("{n}", str(n))
+            if QMessageBox.question(dlg, self.tr_text("regen_title"), msg) != QMessageBox.StandardButton.Yes:
+                return
+            try:
+                res = self.store.regenerate_table(n)
+                gq.save_card(n, base_url)
+                if all(os.path.exists(gq.card_path(t)) for t in range(ts.TABLE_MIN, ts.TABLE_MAX + 1)):
+                    all_t = list(range(ts.TABLE_MIN, ts.TABLE_MAX + 1))
+                    gq.build_pdf(all_t)
+                    gq.build_html(all_t, base_url)
+            except Exception as e:
+                status.setText(self.tr_text("regen_fail").replace("{err}", str(e)))
+                return
+            show_card()
+            env = res.get("versions_env") or ts.versions_env_string()
+            status.setText(
+                self.tr_text("regen_done").replace("{n}", str(n)) + "\n"
+                + self.tr_text("regen_env").replace("{env}", env)
+            )
+            self.chime.play()
+
+        def do_print_card():
+            n = combo.currentData()
+            printer = QPrinter(QPrinter.PrinterMode.HighResolution)
+            printer.setPageSize(QPageSize(QPageSize.PageSizeId.A6))
+            printer.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout.Unit.Millimeter)
+            if QPrintDialog(printer, dlg).exec() == QDialog.DialogCode.Accepted:
+                img = QImage(gq.card_path(n))
+                painter = QPainter(printer)
+                page = printer.pageRect(QPrinter.Unit.DevicePixel)
+                target = QRectF(0, 0, page.width(), page.height())
+                ratio = min(target.width() / img.width(), target.height() / img.height())
+                w, h = img.width() * ratio, img.height() * ratio
+                painter.drawImage(QRectF((target.width() - w) / 2, (target.height() - h) / 2, w, h), img)
+                painter.end()
+
+        combo.currentIndexChanged.connect(lambda _: show_card())
+
+        btns = QHBoxLayout()
+        b_regen = QPushButton(self.tr_text("regen_btn"))
+        b_regen.setObjectName("CrimsonBtn")
+        b_regen.setMinimumHeight(42)
+        b_regen.clicked.connect(do_regenerate)
+        b_print = QPushButton(self.tr_text("btn_print_card"))
+        b_print.setObjectName("GoldBtn")
+        b_print.setMinimumHeight(42)
+        b_print.clicked.connect(do_print_card)
+        b_folder = QPushButton(self.tr_text("btn_open_folder"))
+        b_folder.setMinimumHeight(42)
+        b_folder.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(gq.OUT_DIR)))
+        b_close = QPushButton(self.tr_text("btn_close"))
+        b_close.setMinimumHeight(42)
+        b_close.clicked.connect(dlg.close)
+        for b in (b_regen, b_print, b_folder, b_close):
+            btns.addWidget(b)
+        lay.addLayout(btns)
+
+        show_card()
         dlg.exec()
 
     def _apply_paradise_qss(self):
@@ -2867,9 +3284,25 @@ class ParadisePOSMainWindow(QMainWindow):
                 color: #f4f1ea;
                 font-family: 'Plus Jakarta Sans', 'Noto Sans Arabic', 'DejaVu Sans', sans-serif;
             }
+            QStackedWidget, QScrollArea, QScrollArea > QWidget > QWidget {
+                background-color: #0e1513;
+            }
             QFrame#TopBar {
-                background-color: #121c19;
-                border-bottom: 1px solid rgba(212, 176, 106, 0.25);
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #141e1b, stop:1 #0e1513);
+                border-bottom: 1px solid rgba(212, 176, 106, 0.45);
+            }
+            QLabel#BrandCrest {
+                background: transparent;
+                border: none;
+            }
+            QPushButton#QrBtn {
+                background-color: rgba(212, 176, 106, 0.10);
+                border: 1px solid rgba(212, 176, 106, 0.6);
+                color: #ebd094;
+                font-weight: 800;
+            }
+            QPushButton#QrBtn:hover {
+                background-color: rgba(212, 176, 106, 0.22);
             }
             QPushButton#HomeNavBtn {
                 background-color: rgba(212, 176, 106, 0.16);
@@ -2895,7 +3328,7 @@ class ParadisePOSMainWindow(QMainWindow):
             }
             QLabel#BrandTitle {
                 color: #d4b06a;
-                font-family: 'DejaVu Serif', Georgia, serif;
+                font-family: 'Cinzel', 'DejaVu Serif', Georgia, serif;
                 font-size: 18px;
                 font-weight: bold;
                 letter-spacing: 1px;
@@ -2934,7 +3367,7 @@ class ParadisePOSMainWindow(QMainWindow):
                 border: 2px solid #d4b06a;
             }
             QFrame#PanelCard {
-                background-color: #182420;
+                background-color: #141e1b;
                 border: 1px solid rgba(212, 176, 106, 0.22);
                 border-radius: 16px;
             }
@@ -2977,6 +3410,11 @@ class ParadisePOSMainWindow(QMainWindow):
                 border-left: 5px solid #2ecc71;
                 border-radius: 12px;
             }
+            QFrame#OrderCard_pending[fresh="true"], QFrame#OrderCard_preparing[fresh="true"], QFrame#OrderCard_ready[fresh="true"] {
+                background-color: #26392f;
+                border: 2px solid #ebd094;
+                border-left: 5px solid #ebd094;
+            }
             QPushButton {
                 background-color: #22322d;
                 border: 1px solid rgba(212, 176, 106, 0.25);
@@ -2996,13 +3434,15 @@ class ParadisePOSMainWindow(QMainWindow):
                 color: #ebd094;
             }
             QPushButton#GoldBtn {
-                background-color: #d4b06a;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 #f3dfa6, stop:0.3 #d4b06a, stop:0.58 #a8833f, stop:0.8 #ebd094, stop:1 #b8924a);
                 border: 1px solid #ebd094;
-                color: #111816;
+                color: #2e2208;
                 font-weight: 800;
             }
             QPushButton#GoldBtn:hover {
-                background-color: #ebd094;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 #fbeccb, stop:0.35 #e2c07c, stop:0.65 #b8924a, stop:1 #ebd094);
             }
             QPushButton#EmeraldBtn {
                 background-color: rgba(46, 204, 113, 0.18);
@@ -3094,13 +3534,24 @@ def main():
     parser.add_argument("--url", default=DEFAULT_CLOUD_URL, help="Custom Render cloud URL")
     parser.add_argument("--fullscreen", action="store_true", help="Launch in fullscreen POS kiosk mode")
     parser.add_argument("--no-intro", action="store_true", help="Skip cinematic entrance animation")
+    parser.add_argument("--staff-key", default=None,
+                        help="Staff key for --cloud (default: PARADISE_STAFF_KEY or table_secrets.json)")
     args = parser.parse_args()
 
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
     app.setApplicationName("Paradise Cashier POS")
+    if os.path.exists(ICON_PATH):
+        app.setWindowIcon(QIcon(ICON_PATH))
+    if os.path.isdir(FONT_DIR):
+        for fname in sorted(os.listdir(FONT_DIR)):
+            if fname.lower().endswith(".ttf"):
+                fid = QFontDatabase.addApplicationFont(os.path.join(FONT_DIR, fname))
+                fams = QFontDatabase.applicationFontFamilies(fid) if fid >= 0 else []
+                if fams and fname.startswith("Cinzel"):
+                    app.setProperty("paradise_brand_family", fams[0])
 
-    store = POSDataStore(cloud_url=args.url if args.cloud else None)
+    store = POSDataStore(cloud_url=args.url if args.cloud else None, staff_key=args.staff_key)
     win = ParadisePOSMainWindow(store, play_intro=not args.no_intro)
     if args.fullscreen:
         win.showFullScreen()
