@@ -1,0 +1,25 @@
+{
+  "id": "/cashier",
+  "name": "Paradise Restaurant — Caisse",
+  "short_name": "Paradise Caisse",
+  "description": "Caisse mobile Paradise Restaurant Tlemcen : commandes, appels serveur, menu & stock, QR codes.",
+  "lang": "fr",
+  "dir": "auto",
+  "start_url": "/cashier",
+  "scope": "/cashier",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e1513",
+  "theme_color": "#0e1513",
+  "categories": ["business", "food"],
+  "icons": [
+    { "src": "/static/icons/cashier-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icons/cashier-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icons/cashier-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/static/crest.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Commandes", "url": "/cashier#orders", "icons": [{ "src": "/static/icons/cashier-192.png", "sizes": "192x192" }] },
+    { "name": "QR Codes", "url": "/cashier#qr", "icons": [{ "src": "/static/icons/cashier-192.png", "sizes": "192x192" }] }
+  ]
+}

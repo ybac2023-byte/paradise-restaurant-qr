@@ -2,2570 +2,1048 @@
 <html lang="fr" dir="ltr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PARADISE RESTAURANT — Caisse & Gestion POS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#0e1513" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Paradise Caisse" />
+  <title>Paradise · Caisse</title>
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="icon" href="/static/crest.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/static/icons/cashier-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-deep: #0e1513;
-      --bg-main: #141e1b;
-      --bg-card: #1b2824;
-      --bg-elevated: #22322d;
-      --border-subtle: rgba(212, 176, 106, 0.18);
-      --border-strong: rgba(212, 176, 106, 0.45);
+      --obsidian: #0e1513;
+      --emerald: #182420;
+      --card: #1b2824;
+      --card-2: #22322d;
       --gold: #d4b06a;
-      --gold-bright: #ebd094;
-      --gold-dim: rgba(212, 176, 106, 0.14);
-      --text-primary: #f4f1ea;
-      --text-secondary: #b4c0bc;
-      --text-muted: #7c8c87;
-      --emerald: #2ecc71;
-      --emerald-bg: rgba(46, 204, 113, 0.14);
-      --amber: #f39c12;
-      --amber-bg: rgba(243, 156, 18, 0.15);
-      --crimson: #e74c3c;
-      --crimson-bg: rgba(231, 76, 60, 0.15);
-      --sky: #38bdf8;
-      --sky-bg: rgba(56, 189, 248, 0.15);
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --gold-2: #ebd094;
+      --gold-dim: rgba(212, 176, 106, .14);
+      --line: rgba(212, 176, 106, .2);
+      --line-strong: rgba(212, 176, 106, .5);
+      --cream: #f4f1ea;
+      --muted: #9fb0aa;
+      --faint: #6f817b;
+      --amber: #f0a43a;
+      --green: #3ccf7f;
+      --sky: #5cc4f0;
+      --red: #ec6a5a;
+      --gold-grad: linear-gradient(135deg, #f6e7bb 0%, #d4b06a 42%, #a8833f 72%, #e8cd8c 100%);
+      --nav-h: 70px;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-t: env(safe-area-inset-top, 0px);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
     body {
-      background: radial-gradient(circle at top right, #1b2b26 0%, var(--bg-deep) 55%);
-      color: var(--text-primary);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
+      min-height: 100vh; min-height: 100dvh;
+      background: radial-gradient(130% 60% at 50% -10%, #213a32 0%, var(--emerald) 38%, var(--obsidian) 78%) fixed;
+      color: var(--cream);
+      font: 500 15px/1.4 'Plus Jakarta Sans', system-ui, sans-serif;
+      overscroll-behavior-y: contain;
     }
+    html[dir="rtl"] body { font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif; }
+    button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+    input { font: inherit; }
+    .hidden { display: none !important; }
 
-    html[dir="rtl"] body {
-      font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+    /* ---------------- Login ---------------- */
+    #login {
+      min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: calc(24px + var(--safe-t)) 22px calc(24px + var(--safe-b)); text-align: center;
     }
-
-    /* ---------- Top Header ---------- */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(14, 21, 19, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-subtle);
-      padding: 12px 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
+    #login .crest { width: 104px; }
+    #login .wm { width: 250px; margin-top: 6px; }
+    #login h2 { margin: 18px 0 6px; font: 700 15px 'Cinzel', Georgia, serif; letter-spacing: .26em; color: var(--gold-2); }
+    #login p { margin: 0 0 20px; color: var(--muted); max-width: 330px; }
+    #login form { width: 100%; max-width: 360px; }
+    .field {
+      width: 100%; min-height: 58px; padding: 0 18px; border-radius: 16px; background: rgba(14, 21, 19, .8);
+      border: 1px solid var(--line-strong); color: var(--cream); font-size: 17px; outline: none;
     }
+    .field:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212, 176, 106, .18); }
+    #loginErr { min-height: 22px; margin: 10px 0 0; color: #f3a594; font-weight: 700; }
+    .login-langs { display: flex; gap: 8px; justify-content: center; margin-top: 26px; }
 
-    .brand-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-emblem {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #243832, #15211e);
-      border: 1px solid var(--gold);
-      display: grid;
-      place-items: center;
-      color: var(--gold);
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 700;
-      font-size: 22px;
-      letter-spacing: 1px;
-    }
-
-    .brand-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--gold);
-      letter-spacing: 1.5px;
-      line-height: 1.1;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-secondary);
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-    }
-
-    .topbar-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .dot-live {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 8px var(--emerald);
-    }
-
-    .lang-switcher {
-      display: inline-flex;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 999px;
-      padding: 3px;
-      gap: 2px;
-    }
-
-    .lang-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 5px 11px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .lang-btn.active {
-      background: var(--gold);
-      color: #121917;
-    }
-
+    /* ---------------- Buttons ---------------- */
     .btn {
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      transition: all 0.18s ease;
-      font-family: inherit;
-    }
-
-    .btn:hover {
-      border-color: var(--gold);
-      transform: translateY(-1px);
-    }
-
-    .btn-gold {
-      background: linear-gradient(135deg, var(--gold), #b99247);
-      color: #111816;
-      border-color: var(--gold-bright);
-      font-weight: 700;
-    }
-
-    .btn-gold:hover {
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-    }
-
-    .btn-emerald {
-      background: var(--emerald-bg);
-      border-color: rgba(46, 204, 113, 0.4);
-      color: var(--emerald);
-    }
-
-    .btn-crimson {
-      background: var(--crimson-bg);
-      border-color: rgba(231, 76, 60, 0.4);
-      color: #ff7668;
-    }
-
-    .btn-amber {
-      background: var(--amber-bg);
-      border-color: rgba(243, 156, 18, 0.4);
-      color: #ffbe55;
-    }
-
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 12px;
-    }
-
-    /* ---------- Alert Strip (Waiter Calls) ---------- */
-    .alerts-banner {
-      background: linear-gradient(90deg, rgba(243, 156, 18, 0.2), rgba(231, 76, 60, 0.2));
-      border-bottom: 1px solid rgba(243, 156, 18, 0.5);
-      padding: 10px 22px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .alerts-banner.visible {
-      display: flex;
-    }
-
-    .alert-chips {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .alert-chip {
-      background: #1d1a14;
-      border: 1px solid var(--amber);
-      color: #ffd180;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* ---------- Primary Navigation Tabs ---------- */
-    .nav-tabs {
-      display: flex;
-      gap: 8px;
-      padding: 14px 22px 0;
-      border-bottom: 1px solid var(--border-subtle);
-      overflow-x: auto;
-      background: rgba(20, 30, 27, 0.6);
-    }
-
-    .nav-tab {
-      background: transparent;
-      border: 1px solid transparent;
-      border-bottom: none;
-      color: var(--text-secondary);
-      padding: 11px 18px;
-      border-radius: 10px 10px 0 0;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      white-space: nowrap;
-      transition: 0.2s;
-      font-family: inherit;
-    }
-
-    .nav-tab:hover {
-      color: var(--gold-bright);
-      background: rgba(212, 176, 106, 0.06);
-    }
-
-    .nav-tab.active {
-      background: var(--bg-card);
-      color: var(--gold);
-      border-color: var(--border-subtle);
-      box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.25);
-    }
-
-    .badge-count {
-      background: var(--gold-dim);
-      color: var(--gold);
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-    }
-
-    .badge-warn {
-      background: var(--crimson-bg);
-      color: #ff7b6b;
-    }
-
-    /* ---------- Main Container & Views ---------- */
-    .container {
-      padding: 20px 22px 48px;
-      max-width: 1560px;
-      margin: 0 auto;
-    }
-
-    .view-section {
-      display: none;
-      animation: fadeIn 0.22s ease;
-    }
-
-    .view-section.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ---------- POS Counter Layout ---------- */
-    .pos-grid {
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 18px;
-      align-items: start;
-    }
-
-    @media (max-width: 1080px) {
-      .pos-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .panel {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .panel-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--gold);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .search-input, .form-input, .form-select {
-      background: var(--bg-deep);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      padding: 9px 13px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .search-input:focus, .form-input:focus, .form-select:focus {
-      border-color: var(--gold);
-    }
-
-    .cat-pills {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-    }
-
-    .cat-pill {
-      background: var(--bg-deep);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      padding: 6px 13px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: 0.18s;
-      font-family: inherit;
-    }
-
-    .cat-pill.active, .cat-pill:hover {
-      background: var(--gold-dim);
-      border-color: var(--gold);
-      color: var(--gold-bright);
-    }
-
-    .menu-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-      gap: 11px;
-      max-height: 520px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .pos-item-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      position: relative;
-    }
-
-    .pos-item-card:hover:not(.sold-out) {
-      border-color: var(--gold);
-      transform: translateY(-2px);
-      background: #273934;
-    }
-
-    .pos-item-card.sold-out {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .pos-item-cat {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    .pos-item-name {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text-primary);
-      line-height: 1.3;
-    }
-
-    .pos-item-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 4px;
-    }
-
-    .pos-item-price {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--gold);
-    }
-
-    /* ---------- Ticket / Cart Panel ---------- */
-    .ticket-panel {
-      position: sticky;
-      top: 78px;
-      border-color: var(--border-strong);
-    }
-
-    .dest-selector {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .cart-list {
-      max-height: 290px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin: 12px 0;
-      padding-right: 4px;
-    }
-
-    .cart-row {
-      background: var(--bg-deep);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: 9px 11px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .cart-row-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .cart-row-title {
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .cart-row-sub {
-      font-size: 11.5px;
-      color: var(--gold);
-    }
-
-    .qty-controls {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .qty-btn {
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .qty-btn:hover {
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-
-    .ticket-summary {
-      border-top: 1px dashed var(--border-strong);
-      padding-top: 12px;
-      margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .total-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--gold-bright);
-    }
-
-    /* ---------- Live Orders Feed ---------- */
-    .orders-feed {
-      margin-top: 20px;
-    }
-
-    .orders-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 12px;
-    }
-
-    .order-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .order-card.status-pending {
-      border-left: 4px solid var(--amber);
-    }
-
-    .order-card.status-preparing {
-      border-left: 4px solid var(--sky);
-    }
-
-    .order-card.status-ready {
-      border-left: 4px solid var(--emerald);
-    }
-
-    .order-card.status-paid {
-      opacity: 0.72;
-      border-left: 4px solid var(--text-muted);
-    }
-
-    .order-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .order-badge {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-    }
-
-    .badge-pending { background: var(--amber-bg); color: #ffbe55; }
-    .badge-preparing { background: var(--sky-bg); color: #7dd3fc; }
-    .badge-ready { background: var(--emerald-bg); color: var(--emerald); }
-    .badge-paid { background: rgba(255,255,255,0.08); color: var(--text-secondary); }
-    .badge-cancelled { background: var(--crimson-bg); color: #ff7b6b; }
-
-    .order-items-text {
-      font-size: 13px;
-      color: var(--text-primary);
-      line-height: 1.45;
-      background: rgba(14, 21, 19, 0.55);
-      padding: 8px 10px;
-      border-radius: 8px;
-    }
-
-    .order-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    /* ---------- KPI Cards & Tables ---------- */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .kpi-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 16px;
-    }
-
-    .kpi-label {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-
-    .kpi-value {
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--gold-bright);
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-subtle);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    th, td {
-      padding: 11px 13px;
-      text-align: start;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    th {
-      background: var(--bg-deep);
-      color: var(--gold);
-      font-weight: 700;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    tr:hover td {
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    .low-stock-row td {
-      background: rgba(231, 76, 60, 0.08);
-    }
-
-    /* ---------- Calculator Widget & Tab ---------- */
-    .calc-shell {
-      max-width: 440px;
-      margin: 0 auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .calc-mode-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .calc-screen {
-      background: var(--bg-deep);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      text-align: right;
-      margin-bottom: 12px;
-      font-family: 'Plus Jakarta Sans', monospace;
-    }
-
-    .calc-expr {
-      font-size: 12px;
-      color: var(--text-muted);
-      min-height: 18px;
-    }
-
-    .calc-main-val {
-      font-size: 30px;
-      font-weight: 800;
-      color: var(--gold-bright);
-      overflow-x: auto;
-    }
-
-    .calc-keypad {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    .calc-key {
-      padding: 14px 8px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      font-size: 17px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.14s;
-    }
-
-    .calc-key:hover {
-      border-color: var(--gold);
-      background: #2a3e38;
-    }
-
-    .calc-key.op {
-      color: var(--gold);
-      background: rgba(212, 176, 106, 0.1);
-    }
-
-    .calc-key.eq {
-      background: var(--gold);
-      color: #111816;
-      border-color: var(--gold-bright);
-    }
-
-    .calc-key.clr {
-      color: #ff7b6b;
-      background: var(--crimson-bg);
-    }
-
-    .banknote-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-      margin: 10px 0;
-    }
-
-    /* ---------- Floating Quick Calculator Drawer ---------- */
-    .floating-calc-drawer {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      width: 340px;
-      z-index: 60;
-      display: none;
-    }
-
-    html[dir="rtl"] .floating-calc-drawer {
-      right: auto;
-      left: 20px;
-    }
-
-    .floating-calc-drawer.open {
-      display: block;
-      animation: fadeIn 0.18s ease;
-    }
-
-    /* ---------- Modal ---------- */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(4px);
-      z-index: 80;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      width: 100%;
-      max-width: 480px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .form-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-
-    /* ---------- Toast ---------- */
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px;
+      padding: 0 18px; border-radius: 16px; font-weight: 800; font-size: 15.5px; letter-spacing: .01em;
+      background: var(--card-2); border: 1px solid var(--line); color: var(--cream); text-decoration: none;
+      transition: transform .08s ease, filter .15s ease, background .15s ease;
+      user-select: none;
+    }
+    .btn:active { transform: scale(.97); filter: brightness(1.15); }
+    .btn[disabled] { opacity: .5; pointer-events: none; }
+    .btn.gold { background: var(--gold-grad); color: var(--obsidian); border: 0; box-shadow: 0 10px 26px rgba(212, 176, 106, .22); }
+    .btn.block { display: flex; width: 100%; }
+    .btn.big { min-height: 64px; font-size: 17px; border-radius: 18px; }
+    .btn.ghost { background: transparent; }
+    .btn.small { min-height: 44px; padding: 0 14px; font-size: 14px; border-radius: 13px; }
+    .pill {
+      min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
+      background: rgba(14, 21, 19, .55); color: var(--muted); font-weight: 700; font-size: 14px; white-space: nowrap;
+    }
+    .pill.on { background: var(--gold-dim); border-color: var(--gold); color: var(--gold-2); }
+
+    /* ---------------- Top bar ---------------- */
+    .topbar {
+      position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 10px;
+      padding: calc(10px + var(--safe-t)) 14px 10px; background: rgba(14, 21, 19, .88);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
+    }
+    .topbar .crest { width: 34px; flex: 0 0 auto; }
+    .tb-brand { flex: 1; min-width: 0; }
+    .tb-brand b { display: block; font: 700 15px 'Cinzel', Georgia, serif; letter-spacing: .2em; color: var(--gold-2); }
+    .tb-brand span { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 rgba(60, 207, 127, .6); animation: pulse 2s infinite; }
+    .live-dot.off { background: var(--red); animation: none; }
+    @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(60, 207, 127, 0); } 100% { box-shadow: 0 0 0 0 rgba(60, 207, 127, 0); } }
+    .icon-btn {
+      width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; flex: 0 0 auto;
+      background: rgba(34, 50, 45, .8); border: 1px solid var(--line); font-size: 19px;
+    }
+    .icon-btn.lang { font-weight: 800; font-size: 13px; color: var(--gold-2); }
+
+    .sound-banner {
+      margin: 12px 14px 0; padding: 12px 14px; border-radius: 14px; background: rgba(240, 164, 58, .12);
+      border: 1px solid rgba(240, 164, 58, .45); color: #ffd28f; font-weight: 700; display: flex; gap: 10px; align-items: center;
+    }
+
+    /* ---------------- Views ---------------- */
+    main { padding: 14px 14px calc(var(--nav-h) + var(--safe-b) + 24px); max-width: 860px; margin: 0 auto; }
+    .view { display: none; }
+    .view.active { display: block; animation: fade .18s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .view-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 4px 2px 12px; }
+    .view-title h1 { margin: 0; font: 700 19px 'Cinzel', Georgia, serif; letter-spacing: .12em; color: var(--gold-2); }
+    html[dir="rtl"] .view-title h1 { font-family: 'Cairo', sans-serif; letter-spacing: 0; }
+    .view-title small { color: var(--muted); font-weight: 700; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .empty {
+      padding: 46px 18px; text-align: center; color: var(--faint); border: 1px dashed var(--line); border-radius: 20px;
+      background: rgba(27, 40, 36, .4);
+    }
+    .empty .big { font-size: 38px; display: block; margin-bottom: 8px; }
+
+    /* Orders */
+    .orders { display: grid; gap: 12px; }
+    @media (min-width: 720px) { .orders { grid-template-columns: 1fr 1fr; } }
+    .order {
+      background: linear-gradient(180deg, rgba(34, 50, 45, .92), rgba(24, 36, 32, .96)); border: 1px solid var(--line);
+      border-radius: 20px; padding: 14px; position: relative; overflow: hidden;
+    }
+    .order::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--faint); }
+    html[dir="rtl"] .order::before { inset: 0 0 0 auto; }
+    .order.s-pending::before { background: var(--amber); }
+    .order.s-preparing::before { background: var(--sky); }
+    .order.s-ready::before { background: var(--green); }
+    .order.s-paid::before { background: var(--gold); }
+    .order.s-cancelled { opacity: .6; }
+    .order.fresh { animation: flash 1.2s ease 3; border-color: var(--gold); }
+    @keyframes flash { 50% { box-shadow: 0 0 0 3px rgba(212, 176, 106, .55), 0 0 30px rgba(212, 176, 106, .35); } }
+    .o-head { display: flex; align-items: center; gap: 10px; }
+    .o-table {
+      min-width: 58px; height: 58px; padding: 0 8px; border-radius: 16px; display: grid; place-items: center;
+      background: var(--gold-grad); color: var(--obsidian); font: 800 22px 'Plus Jakarta Sans', sans-serif; line-height: 1;
+    }
+    .o-table small { display: block; font-size: 9.5px; letter-spacing: .12em; font-weight: 800; }
+    .o-table.counter { background: var(--card-2); color: var(--gold-2); border: 1px solid var(--line-strong); font-size: 13px; }
+    .o-meta { flex: 1; min-width: 0; }
+    .o-meta b { display: block; font-size: 15px; }
+    .o-meta span { color: var(--muted); font-size: 13px; }
+    .o-total { direction: ltr; unicode-bidi: isolate; font-weight: 800; font-size: 17px; color: var(--gold-2); white-space: nowrap; }
+    .status-tag { display: inline-block; margin-top: 3px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .t-pending { background: rgba(240, 164, 58, .16); color: #ffc46e; }
+    .t-preparing { background: rgba(92, 196, 240, .15); color: #8fd8f8; }
+    .t-ready { background: rgba(60, 207, 127, .15); color: #7fe3ab; }
+    .t-paid { background: var(--gold-dim); color: var(--gold-2); }
+    .t-cancelled { background: rgba(236, 106, 90, .15); color: #f3a594; }
+    .o-items { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+    .o-items li { display: flex; gap: 9px; font-size: 15.5px; }
+    .o-items .q { flex: 0 0 auto; min-width: 30px; font-weight: 800; color: var(--gold-2); }
+    .o-items .opt { display: block; color: var(--muted); font-size: 13px; }
+    .o-note { margin-top: 10px; padding: 9px 11px; border-radius: 12px; background: rgba(240, 164, 58, .1); color: #ffd28f; font-size: 14px; }
+    .o-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .o-actions .btn { min-height: 58px; padding: 0 6px; flex-direction: column; gap: 2px; font-size: 14px; border-radius: 15px; }
+    .o-actions .btn i { font-style: normal; font-size: 19px; line-height: 1; }
+    .btn.st-preparing.cur { background: rgba(92, 196, 240, .22); border-color: var(--sky); color: #bfe9fb; }
+    .btn.st-ready.cur { background: rgba(60, 207, 127, .22); border-color: var(--green); color: #b6f1cf; }
+    .btn.st-paid.cur { background: var(--gold-grad); color: var(--obsidian); border: 0; }
+    .o-more { display: flex; justify-content: flex-end; margin-top: 8px; }
+    .link-btn { min-height: 40px; padding: 0 10px; color: var(--faint); font-size: 13px; font-weight: 700; }
+
+    /* Waiter calls */
+    .calls { display: grid; gap: 12px; }
+    .call {
+      display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 20px;
+      background: linear-gradient(135deg, rgba(240, 164, 58, .16), rgba(24, 36, 32, .95));
+      border: 1px solid rgba(240, 164, 58, .5);
+    }
+    .call.fresh { animation: flash 1.2s ease 3; }
+    .call .bell { width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; font-size: 28px; background: rgba(240, 164, 58, .2); }
+    .call .info { flex: 1; min-width: 0; }
+    .call .info b { display: block; font-size: 19px; }
+    .call .info span { color: var(--muted); font-size: 13px; }
+    .call .btn { min-height: 58px; }
+
+    /* Menu & stock */
+    .search { position: relative; margin-bottom: 10px; }
+    .search .field { min-height: 52px; padding-inline-start: 46px; font-size: 16px; }
+    .search::before { content: "⌕"; position: absolute; inset-inline-start: 16px; top: 50%; transform: translateY(-52%); color: var(--gold); font-size: 22px; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 18px; background: rgba(14, 21, 19, .7); border: 1px solid var(--line); margin-bottom: 12px; }
+    .seg button { min-height: 48px; border-radius: 14px; font-weight: 800; color: var(--muted); }
+    .seg button.on { background: var(--gold-grad); color: var(--obsidian); }
+    .cat-title { margin: 16px 4px 8px; font: 700 12.5px 'Cinzel', Georgia, serif; letter-spacing: .2em; color: var(--gold); text-transform: uppercase; }
+    html[dir="rtl"] .cat-title { font-family: 'Cairo', sans-serif; letter-spacing: 0; }
+    .dish {
+      display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; margin-bottom: 8px;
+      border-radius: 18px; background: rgba(27, 40, 36, .9); border: 1px solid var(--line);
+    }
+    .dish.out { background: rgba(236, 106, 90, .07); border-color: rgba(236, 106, 90, .35); }
+    .dish .d-info { flex: 1; min-width: 0; }
+    .dish .d-info b { display: block; font-size: 15.5px; }
+    .dish.out .d-info b { text-decoration: line-through; text-decoration-color: rgba(236, 106, 90, .7); color: var(--muted); }
+    .dish .d-info span { color: var(--gold-2); font-weight: 700; font-size: 13.5px; }
+    .avail-btn {
+      flex: 0 0 auto; min-width: 118px; min-height: 52px; padding: 0 12px; border-radius: 15px; font-weight: 800; font-size: 14px;
+      background: rgba(60, 207, 127, .15); border: 1px solid rgba(60, 207, 127, .55); color: #9debc0;
+    }
+    .avail-btn.out { background: rgba(236, 106, 90, .16); border-color: rgba(236, 106, 90, .6); color: #f6b0a4; }
+    .avail-btn:active { transform: scale(.96); }
+    .stock-row { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; margin-bottom: 8px; border-radius: 18px; background: rgba(27, 40, 36, .9); border: 1px solid var(--line); }
+    .stock-row.low { border-color: rgba(240, 164, 58, .6); background: rgba(240, 164, 58, .08); }
+    .stock-row .d-info { flex: 1; min-width: 0; }
+    .stock-row .d-info b { display: block; font-size: 15px; }
+    .stock-row .d-info span { color: var(--muted); font-size: 13px; }
+    .stock-row .qty { min-width: 64px; text-align: center; font-weight: 800; font-size: 17px; color: var(--gold-2); }
+    .stock-row .qty small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+    .step { width: 50px; height: 50px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); font-size: 24px; font-weight: 800; color: var(--gold-2); }
+    .step:active { transform: scale(.94); }
+
+    /* QR & settings */
+    .panel { padding: 18px; border-radius: 22px; background: rgba(27, 40, 36, .92); border: 1px solid var(--line); margin-bottom: 14px; }
+    .panel h3 { margin: 0 0 6px; font: 700 14px 'Cinzel', Georgia, serif; letter-spacing: .16em; color: var(--gold-2); }
+    html[dir="rtl"] .panel h3 { font-family: 'Cairo', sans-serif; letter-spacing: 0; }
+    .panel p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+    .panel .stack { display: grid; gap: 10px; }
+    .qr-hero { text-align: center; padding: 22px 18px; background: linear-gradient(160deg, rgba(212, 176, 106, .16), rgba(24, 36, 32, .95)); border-color: var(--line-strong); }
+    .qr-hero .crest { width: 74px; margin: 0 auto; }
+    .qr-hero .count { font: 700 34px 'Cinzel', Georgia, serif; color: var(--gold-2); margin: 4px 0 0; }
+    .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 13.5px; }
+    .kv dt { color: var(--muted); }
+    .kv dd { margin: 0; font-weight: 700; word-break: break-all; }
+    .warn { color: #ffc46e; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; border-top: 1px solid var(--line); }
+    .toggle-row:first-of-type { border-top: 0; }
+    .switch { width: 60px; height: 34px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--line); position: relative; flex: 0 0 auto; }
+    .switch::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--faint); transition: all .18s ease; }
+    .switch.on { background: rgba(212, 176, 106, .3); border-color: var(--gold); }
+    .switch.on::after { inset-inline-start: 29px; background: var(--gold); }
+
+    /* ---------------- Bottom tabs ---------------- */
+    nav.tabs {
+      position: fixed; inset: auto 0 0 0; z-index: 40; display: grid; grid-template-columns: repeat(4, 1fr);
+      height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: var(--safe-b);
+      background: rgba(12, 18, 16, .95); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--line-strong);
+    }
+    nav.tabs button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--faint); font-size: 11.5px; font-weight: 800; letter-spacing: .02em; }
+    nav.tabs button svg { width: 25px; height: 25px; }
+    nav.tabs button.on { color: var(--gold-2); }
+    nav.tabs button.on::before { content: ""; position: absolute; top: 0; width: 40%; height: 3px; border-radius: 0 0 4px 4px; background: var(--gold-grad); }
+    .badge {
+      position: absolute; top: 8px; inset-inline-start: calc(50% + 6px); min-width: 22px; height: 22px; padding: 0 6px;
+      border-radius: 999px; background: var(--red); color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center;
+      border: 2px solid #0c1210;
+    }
+    .badge.amber { background: var(--amber); color: #2a1a00; }
+
+    /* Toast */
     .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1d2d28;
-      border: 1px solid var(--gold);
-      color: var(--gold-bright);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      z-index: 100;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
-      display: none;
+      position: fixed; left: 50%; bottom: calc(var(--nav-h) + var(--safe-b) + 14px); z-index: 60; transform: translate(-50%, 20px);
+      max-width: calc(100% - 28px); padding: 13px 18px; border-radius: 16px; background: #26372f; border: 1px solid var(--gold);
+      color: var(--cream); font-weight: 700; box-shadow: 0 14px 34px rgba(0, 0, 0, .45); opacity: 0; pointer-events: none; transition: all .22s ease;
     }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-    .toast.show {
-      display: block;
+    /* Full-screen alert when something new arrives */
+    .alarm {
+      position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 24px;
+      background: rgba(8, 12, 11, .78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     }
-
-    /* ---------- Print Receipt ---------- */
-    @media print {
-      body * { visibility: hidden; }
-      #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
-      #receiptPrintArea {
-        position: fixed;
-        left: 0;
-        top: 0;
-        width: 80mm;
-        background: white !important;
-        color: black !important;
-        padding: 8px;
-      }
+    .alarm .box {
+      width: 100%; max-width: 380px; text-align: center; padding: 26px 22px; border-radius: 26px;
+      background: linear-gradient(170deg, #24443a, var(--emerald) 55%, var(--obsidian)); border: 1.5px solid var(--gold);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .6), 0 0 40px rgba(212, 176, 106, .25); animation: pop .25s ease;
     }
+    @keyframes pop { from { transform: scale(.9); opacity: 0; } }
+    .alarm .ico { font-size: 54px; animation: ring 1s ease infinite; display: inline-block; }
+    @keyframes ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-6deg); } }
+    .alarm h2 { margin: 8px 0 4px; font: 700 22px 'Cinzel', Georgia, serif; color: var(--gold-2); letter-spacing: .06em; }
+    html[dir="rtl"] .alarm h2 { font-family: 'Cairo', sans-serif; }
+    .alarm p { margin: 0 0 18px; color: var(--cream); font-size: 16px; }
   </style>
 </head>
 <body>
+  <!-- ======================= LOGIN ======================= -->
+  <section id="login" class="hidden">
+    <div class="crest" data-crest="login"></div>
+    <div class="wm" data-wordmark="login"></div>
+    <h2 data-i18n="login_title">ESPACE CAISSIER</h2>
+    <p data-i18n="login_desc">Scannez la carte « ACCÈS CAISSIER » ou entrez la clé du personnel.</p>
+    <form id="loginForm" autocomplete="on">
+      <input class="field" id="keyInput" type="password" autocomplete="current-password" required
+             data-i18n-placeholder="key_ph" placeholder="Clé personnel" />
+      <p id="loginErr"></p>
+      <button class="btn gold big block" type="submit" data-i18n="login_btn">Se connecter</button>
+    </form>
+    <div class="login-langs">
+      <button class="pill" data-lang="fr" onclick="setLang('fr')">FR</button>
+      <button class="pill" data-lang="en" onclick="setLang('en')">EN</button>
+      <button class="pill" data-lang="ar" onclick="setLang('ar')">عربي</button>
+    </div>
+  </section>
 
-  <!-- Top Header -->
-  <header class="topbar">
-    <div class="brand-box">
-      <div class="brand-emblem">P</div>
-      <div>
-        <div class="brand-title">PARADISE RESTAURANT</div>
-        <div class="brand-sub" data-i18n="app_subtitle">Espace Caisse & Gestion POS</div>
+  <!-- ======================= APP ======================= -->
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div class="crest" data-crest="hdr"></div>
+      <div class="tb-brand">
+        <b>PARADISE</b>
+        <span><i class="live-dot" id="liveDot"></i><span id="liveText" data-i18n="live">En direct</span></span>
       </div>
+      <button class="icon-btn" id="soundBtn" onclick="toggleSound()" aria-label="Son">🔔</button>
+      <button class="icon-btn lang" id="langBtn" onclick="cycleLang()">FR</button>
+    </header>
+
+    <div class="sound-banner hidden" id="soundBanner" onclick="unlockAudio(true)">
+      <span>🔈</span><span data-i18n="tap_sound">Touchez ici pour activer le son et la vibration des alertes.</span>
     </div>
 
-    <div class="topbar-controls">
-      <div class="status-pill">
-        <span class="dot-live"></span>
-        <span id="liveClock">--:--:--</span>
-      </div>
+    <main>
+      <!-- Orders -->
+      <section class="view active" id="view-orders">
+        <div class="view-title"><h1 data-i18n="tab_orders">Commandes</h1><small id="ordersCount"></small></div>
+        <div class="chips" id="orderFilters"></div>
+        <div class="orders" id="ordersList"></div>
+      </section>
 
-      <button class="btn btn-sm" id="soundToggleBtn" onclick="toggleSound()">
-        🔔 <span data-i18n="sound_on">Son: Activé</span>
+      <!-- Waiter calls -->
+      <section class="view" id="view-calls">
+        <div class="view-title"><h1 data-i18n="tab_calls">Appels serveur</h1><small id="callsCount"></small></div>
+        <div class="calls" id="callsList"></div>
+      </section>
+
+      <!-- Menu & stock -->
+      <section class="view" id="view-menu">
+        <div class="view-title"><h1 data-i18n="tab_menu">Menu & Stock</h1><small id="menuCount"></small></div>
+        <div class="seg">
+          <button id="segDishes" class="on" onclick="setMenuMode('dishes')" data-i18n="seg_dishes">Plats</button>
+          <button id="segStock" onclick="setMenuMode('stock')" data-i18n="seg_stock">Stock</button>
+        </div>
+        <div class="search"><input class="field" id="menuSearch" type="search" data-i18n-placeholder="search_ph" placeholder="Rechercher…" oninput="renderMenu()" /></div>
+        <div class="chips" id="menuFilters"></div>
+        <div id="menuList"></div>
+      </section>
+
+      <!-- QR codes & settings -->
+      <section class="view" id="view-qr">
+        <div class="view-title"><h1 data-i18n="tab_qr">QR Codes</h1></div>
+        <div class="panel qr-hero">
+          <div class="crest" data-crest="qr"></div>
+          <div class="count">32 + 1</div>
+          <p data-i18n="qr_desc">Un seul fichier : Tables 01 → 32 (signées) + carte 33 « ACCÈS CAISSIER ». A4, 4 cartes par page.</p>
+          <div class="stack">
+            <a class="btn gold big block" href="/cashier/qr-sheet.pdf" download="paradise_qr_codes.pdf">
+              ⬇&nbsp; <span data-i18n="qr_download">Download / Print All QR Codes (Tables 1-32 + Cashier)</span>
+            </a>
+            <a class="btn block" href="/cashier/qr-sheet" target="_blank" rel="noopener">🖨&nbsp; <span data-i18n="qr_open">Ouvrir la planche imprimable</span></a>
+          </div>
+          <p class="warn" style="margin:14px 0 0;font-size:13px" data-i18n="qr_warn">La carte 33 contient la clé du personnel : ne l'affichez jamais en salle.</p>
+        </div>
+        <div class="panel">
+          <h3 data-i18n="qr_health">Signature des QR</h3>
+          <dl class="kv" id="qrHealth"><dt>…</dt><dd></dd></dl>
+        </div>
+        <div class="panel">
+          <h3 data-i18n="settings">Réglages</h3>
+          <div class="toggle-row"><span data-i18n="set_sound">Son des alertes</span><button class="switch" id="swSound" onclick="toggleSound()"></button></div>
+          <div class="toggle-row"><span data-i18n="set_vibrate">Vibration</span><button class="switch" id="swVibrate" onclick="toggleVibrate()"></button></div>
+          <div class="toggle-row"><span data-i18n="set_awake">Écran toujours allumé</span><button class="switch" id="swAwake" onclick="toggleAwake()"></button></div>
+          <div class="toggle-row"><span data-i18n="set_notif">Notifications du téléphone</span><button class="switch" id="swNotif" onclick="toggleNotif()"></button></div>
+          <div class="stack" style="margin-top:12px">
+            <button class="btn block" onclick="testAlert()">🔔&nbsp; <span data-i18n="test_alert">Tester l'alerte</span></button>
+            <button class="btn block hidden" id="installBtn" onclick="installApp()">📲&nbsp; <span data-i18n="install">Installer sur l'écran d'accueil</span></button>
+            <a class="btn block" href="/cashier/desktop">🖥&nbsp; <span data-i18n="desktop">Caisse complète (ordinateur)</span></a>
+            <button class="btn ghost block" onclick="logout()">⎋&nbsp; <span data-i18n="logout">Se déconnecter</span></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabs" id="tabs">
+      <button data-tab="orders" class="on" onclick="showTab('orders')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>
+        <span data-i18n="tab_orders">Commandes</span><b class="badge hidden" id="badgeOrders"></b>
       </button>
-
-      <button class="btn btn-gold btn-sm" onclick="toggleFloatingCalc()">
-        🧮 <span data-i18n="quick_calc">Calculatrice (F2)</span>
+      <button data-tab="calls" onclick="showTab('calls')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0M12 3v2"/></svg>
+        <span data-i18n="tab_calls_short">Appels</span><b class="badge amber hidden" id="badgeCalls"></b>
       </button>
-
-      <div class="lang-switcher" role="group" aria-label="Language switcher">
-        <button class="lang-btn active" data-lang="fr" onclick="setLanguage('fr')">FR</button>
-        <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
-        <button class="lang-btn" data-lang="ar" onclick="setLanguage('ar')">عربي</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Waiter Alerts Banner -->
-  <div class="alerts-banner" id="alertsBanner">
-    <div style="font-weight:800; color:#ffd180; font-size:13px;">
-      🚨 <span data-i18n="waiter_calls">Appels Serveur en Direct :</span>
-    </div>
-    <div class="alert-chips" id="alertChips"></div>
+      <button data-tab="menu" onclick="showTab('menu')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v8a3 3 0 0 0 3 3v7M7 3v6M10 3v8a3 3 0 0 1-3 3"/><path d="M17 21V3c-2 1-3.5 4-3.5 8 0 2 1.5 3 3.5 3"/></svg>
+        <span data-i18n="tab_menu_short">Menu Stock</span><b class="badge hidden" id="badgeMenu"></b>
+      </button>
+      <button data-tab="qr" onclick="showTab('qr')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>
+        <span data-i18n="tab_qr">QR Codes</span>
+      </button>
+    </nav>
   </div>
 
-  <!-- Navigation Tabs -->
-  <nav class="nav-tabs">
-    <button class="nav-tab active" data-tab="pos" onclick="switchTab('pos')">
-      🧾 <span data-i18n="tab_pos">Commande Comptoir & Direct</span>
-      <span class="badge-count" id="activeOrdersBadge">0</span>
-    </button>
-    <button class="nav-tab" data-tab="stock" onclick="switchTab('stock')">
-      📦 <span data-i18n="tab_stock">Gestion de Stock</span>
-      <span class="badge-count badge-warn" id="lowStockBadge">0</span>
-    </button>
-    <button class="nav-tab" data-tab="menu" onclick="switchTab('menu')">
-      🍽️ <span data-i18n="tab_menu">Gestion de Menu</span>
-      <span class="badge-count" id="menuCountBadge">0</span>
-    </button>
-    <button class="nav-tab" data-tab="sales" onclick="switchTab('sales')">
-      📊 <span data-i18n="tab_sales">Gestion de Vente</span>
-    </button>
-    <button class="nav-tab" data-tab="calculator" onclick="switchTab('calculator')">
-      🧮 <span data-i18n="tab_calc">Calculatrice & Monnaie</span>
-    </button>
-  </nav>
-
-  <main class="container">
-
-    <!-- ==================== 1. TAB: COMMANDE COMPTOIR & DIRECT ==================== -->
-    <section class="view-section active" id="view-pos">
-      <div class="pos-grid">
-        <!-- Left: Menu Selection -->
-        <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">🍽️ <span data-i18n="pos_select_items">Sélection des Plats (Comptoir)</span></div>
-            <input type="text" class="search-input" id="posSearch" oninput="renderPosMenu()" data-i18n-placeholder="search_dish" placeholder="Rechercher un plat..." />
-          </div>
-
-          <div class="cat-pills" id="posCatPills"></div>
-          <div class="menu-cards-grid" id="posMenuGrid"></div>
-        </div>
-
-        <!-- Right: Counter Ticket Builder -->
-        <div class="panel ticket-panel">
-          <div class="panel-header">
-            <div class="panel-title">🧾 <span data-i18n="counter_ticket">Ticket Comptoir</span></div>
-            <button class="btn btn-sm btn-crimson" onclick="clearCart()" data-i18n="clear_ticket">Vider</button>
-          </div>
-
-          <div class="dest-selector">
-            <div>
-              <label class="form-label" data-i18n="order_channel">Type de commande</label>
-              <select class="form-select" id="posOrderType" style="width:100%;" onchange="toggleTableSelect()">
-                <option value="comptoir" data-i18n="channel_counter">Comptoir (Emporter / Direct)</option>
-                <option value="table" data-i18n="channel_table">Table en Salle (N° 1–32)</option>
-              </select>
-            </div>
-            <div id="posTableSelectWrap" style="display:none;">
-              <label class="form-label" data-i18n="table_num">Numéro de Table</label>
-              <select class="form-select" id="posTableNumber" style="width:100%;"></select>
-            </div>
-          </div>
-
-          <div class="cart-list" id="cartList">
-            <div style="text-align:center; color:var(--text-muted); padding:28px 10px; font-size:13px;" data-i18n="empty_cart">
-              Cliquez sur un plat à gauche pour l'ajouter au ticket.
-            </div>
-          </div>
-
-          <div class="form-group" style="margin-top:8px;">
-            <input type="text" class="form-input" id="posOrderNotes" data-i18n-placeholder="kitchen_note" placeholder="Note cuisine (ex: sans oignon, bien cuit)..." />
-          </div>
-
-          <div class="ticket-summary">
-            <div class="total-row">
-              <span data-i18n="total_to_pay">TOTAL À PAYER</span>
-              <span id="cartTotalDisplay">0 DA</span>
-            </div>
-
-            <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:8px;">
-              <button class="btn" onclick="openChangeHelperFromCart()">
-                💵 <span data-i18n="calc_change">Rendu Monnaie</span>
-              </button>
-              <button class="btn btn-gold" onclick="submitCounterOrder()">
-                ✅ <span data-i18n="validate_send">Encaisser & Envoyer</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom: Live Incoming Orders (Tables QR + Comptoir) -->
-      <div class="panel orders-feed">
-        <div class="panel-header">
-          <div class="panel-title">⚡ <span data-i18n="live_orders_title">Commandes en Direct (Tables QR & Comptoir)</span></div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="cat-pill active" data-ord-filter="active" onclick="setOrderFilter('active', this)" data-i18n="filter_active">En cours</button>
-            <button class="cat-pill" data-ord-filter="all" onclick="setOrderFilter('all', this)" data-i18n="filter_all">Toutes</button>
-            <button class="btn btn-sm" onclick="fetchOrders()">🔄 <span data-i18n="refresh">Actualiser</span></button>
-          </div>
-        </div>
-        <div class="orders-grid" id="liveOrdersGrid"></div>
-      </div>
-    </section>
-
-    <!-- ==================== 2. TAB: GESTION DE STOCK ==================== -->
-    <section class="view-section" id="view-stock">
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label" data-i18n="stock_kpi_total">Articles en Stock</div>
-          <div class="kpi-value" id="stockTotalItems">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label" data-i18n="stock_kpi_low">Alertes Stock Bas</div>
-          <div class="kpi-value" id="stockLowCount" style="color:#ff7b6b;">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label" data-i18n="stock_kpi_value">Valeur Estimée du Stock</div>
-          <div class="kpi-value" id="stockTotalValue">0 DA</div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">📦 <span data-i18n="stock_title">Inventaire & Gestion de Stock</span></div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="text" class="search-input" id="stockSearch" oninput="renderStockTable()" data-i18n-placeholder="search_stock" placeholder="Rechercher ingrédient..." />
-            <label class="btn btn-sm" style="cursor:pointer;">
-              <input type="checkbox" id="stockLowOnly" onchange="renderStockTable()" />
-              <span data-i18n="low_stock_only">Stock bas uniquement</span>
-            </label>
-            <button class="btn btn-gold btn-sm" onclick="openStockModal()">+ <span data-i18n="add_stock_btn">Nouvel Article</span></button>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th data-i18n="col_item">Article</th>
-                <th data-i18n="col_category">Catégorie</th>
-                <th data-i18n="col_qty">Quantité</th>
-                <th data-i18n="col_threshold">Seuil Alerte</th>
-                <th data-i18n="col_unit_cost">Coût Unitaire</th>
-                <th data-i18n="col_quick_adjust">Ajustement Rapide</th>
-                <th data-i18n="col_actions">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="stockTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 3. TAB: GESTION DE MENU ==================== -->
-    <section class="view-section" id="view-menu">
-      <div class="panel">
-        <div class="panel-header">
-          <div class="panel-title">🍽️ <span data-i18n="menu_mgmt_title">Gestion Complète de la Carte (Prix, Ajout, Suppression)</span></div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="text" class="search-input" id="menuMgmtSearch" oninput="renderMenuMgmtTable()" data-i18n-placeholder="search_dish" placeholder="Rechercher un plat..." />
-            <select class="form-select" id="menuMgmtCatFilter" onchange="renderMenuMgmtTable()">
-              <option value="ALL" data-i18n="all_categories">Toutes les catégories</option>
-            </select>
-            <button class="btn btn-gold btn-sm" onclick="openMenuModal()">+ <span data-i18n="add_dish_btn">Ajouter un Plat</span></button>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th data-i18n="col_category">Catégorie</th>
-                <th data-i18n="col_dish_name">Nom du Plat</th>
-                <th data-i18n="col_desc">Description</th>
-                <th data-i18n="col_price">Prix (DA)</th>
-                <th data-i18n="col_status">Disponibilité</th>
-                <th data-i18n="col_actions">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="menuMgmtBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 4. TAB: GESTION DE VENTE ==================== -->
-    <section class="view-section" id="view-sales">
-      <div class="panel-header" style="margin-bottom:14px;">
-        <div class="panel-title">📊 <span data-i18n="sales_title">Rapport & Gestion des Ventes</span></div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <select class="form-select" id="salesPeriodFilter" onchange="renderSalesView()">
-            <option value="today" data-i18n="period_today">Aujourd'hui</option>
-            <option value="7d" data-i18n="period_7d">7 derniers jours</option>
-            <option value="all" data-i18n="period_all">Tout l'historique</option>
-          </select>
-          <select class="form-select" id="salesSourceFilter" onchange="renderSalesView()">
-            <option value="all" data-i18n="source_all">Comptoir + Tables QR</option>
-            <option value="comptoir" data-i18n="source_counter">Comptoir uniquement</option>
-            <option value="qr_table" data-i18n="source_qr">Tables QR uniquement</option>
-          </select>
-          <button class="btn btn-gold btn-sm" onclick="exportSalesCSV()">📥 <span data-i18n="export_csv">Exporter CSV</span></button>
-        </div>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label" data-i18n="sales_kpi_rev">Chiffre d'Affaires</div>
-          <div class="kpi-value" id="salesRevenue">0 DA</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label" data-i18n="sales_kpi_orders">Commandes Validées</div>
-          <div class="kpi-value" id="salesOrderCount">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label" data-i18n="sales_kpi_avg">Panier Moyen</div>
-          <div class="kpi-value" id="salesAvgTicket">0 DA</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label" data-i18n="sales_kpi_split">Comptoir / Tables QR</div>
-          <div class="kpi-value" id="salesSplitText" style="font-size:17px;">0 DA / 0 DA</div>
-        </div>
-      </div>
-
-      <div class="pos-grid" style="grid-template-columns: 1fr 1.8fr;">
-        <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">🏆 <span data-i18n="top_dishes">Top Plats Vendus</span></div>
-          </div>
-          <div id="topDishesList" style="display:flex; flex-direction:column; gap:8px;"></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">📜 <span data-i18n="sales_journal">Journal des Ventes</span></div>
-          </div>
-          <div class="table-wrap" style="max-height:420px; overflow-y:auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th data-i18n="col_time">Date / Heure</th>
-                  <th data-i18n="col_channel">Canal</th>
-                  <th data-i18n="col_items">Articles</th>
-                  <th data-i18n="col_status">Statut</th>
-                  <th data-i18n="col_total">Total</th>
-                </tr>
-              </thead>
-              <tbody id="salesJournalBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 5. TAB: CALCULATRICE & RENDU MONNAIE ==================== -->
-    <section class="view-section" id="view-calculator">
-      <div class="calc-shell" id="mainCalcHost"></div>
-    </section>
-
-  </main>
-
-  <!-- Floating Quick Calculator Drawer -->
-  <div class="floating-calc-drawer" id="floatingCalcDrawer">
-    <div class="calc-shell" style="padding:14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <strong style="color:var(--gold); font-size:13px;">🧮 <span data-i18n="tab_calc">Calculatrice & Monnaie</span></strong>
-        <button class="btn btn-sm btn-crimson" onclick="toggleFloatingCalc()">✕</button>
-      </div>
-      <div id="floatingCalcHost"></div>
+  <div class="toast" id="toast"></div>
+  <div class="alarm hidden" id="alarm" onclick="closeAlarm()">
+    <div class="box" onclick="event.stopPropagation()">
+      <span class="ico" id="alarmIco">🔔</span>
+      <h2 id="alarmTitle"></h2>
+      <p id="alarmText"></p>
+      <button class="btn gold big block" id="alarmGo"></button>
     </div>
   </div>
 
-  <!-- Modal: Add / Edit Menu Dish -->
-  <div class="modal-backdrop" id="menuModal">
-    <div class="modal-card">
-      <div class="panel-header">
-        <div class="panel-title" id="menuModalTitle">Ajouter un Plat</div>
-        <button class="btn btn-sm" onclick="closeModal('menuModal')">✕</button>
-      </div>
-      <input type="hidden" id="editMenuId" />
-      <div class="form-group">
-        <label class="form-label" data-i18n="col_category">Catégorie</label>
-        <input type="text" class="form-input" id="menuFormCategory" list="categorySuggestions" placeholder="ex: Burgers, Pizzas, Tacos..." />
-        <datalist id="categorySuggestions"></datalist>
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="col_dish_name">Nom du Plat</label>
-        <input type="text" class="form-input" id="menuFormName" placeholder="ex: Burger Paradise Double" />
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="col_desc">Description</label>
-        <input type="text" class="form-input" id="menuFormDesc" placeholder="Ingrédients, sauce..." />
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="col_price">Prix (DA)</label>
-        <input type="text" class="form-input" id="menuFormPrice" placeholder="ex: 650 DA" />
-      </div>
-      <div class="form-group">
-        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px;">
-          <input type="checkbox" id="menuFormAvail" checked />
-          <span data-i18n="available_now">Disponible immédiatement sur la carte</span>
-        </label>
-      </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-        <button class="btn" onclick="closeModal('menuModal')" data-i18n="cancel">Annuler</button>
-        <button class="btn btn-gold" onclick="saveMenuForm()" data-i18n="save">Enregistrer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Add / Edit Stock Item -->
-  <div class="modal-backdrop" id="stockModal">
-    <div class="modal-card">
-      <div class="panel-header">
-        <div class="panel-title" id="stockModalTitle">Article de Stock</div>
-        <button class="btn btn-sm" onclick="closeModal('stockModal')">✕</button>
-      </div>
-      <input type="hidden" id="editStockId" />
-      <div class="form-group">
-        <label class="form-label" data-i18n="col_item">Nom de l'article</label>
-        <input type="text" class="form-input" id="stockFormName" placeholder="ex: Viande Hachée Boeuf" />
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="col_category">Catégorie</label>
-        <input type="text" class="form-input" id="stockFormCat" value="Ingrédients" />
-      </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <div class="form-group">
-          <label class="form-label" data-i18n="col_qty">Quantité actuelle</label>
-          <input type="number" step="0.1" class="form-input" id="stockFormQty" value="10" />
-        </div>
-        <div class="form-group">
-          <label class="form-label" data-i18n="col_unit">Unité</label>
-          <input type="text" class="form-input" id="stockFormUnit" value="kg" placeholder="kg, L, pièces..." />
-        </div>
-      </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <div class="form-group">
-          <label class="form-label" data-i18n="col_threshold">Seuil d'alerte bas</label>
-          <input type="number" step="0.1" class="form-input" id="stockFormMin" value="3" />
-        </div>
-        <div class="form-group">
-          <label class="form-label" data-i18n="col_unit_cost">Coût unitaire (DA)</label>
-          <input type="number" step="1" class="form-input" id="stockFormCost" value="0" />
-        </div>
-      </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-        <button class="btn" onclick="closeModal('stockModal')" data-i18n="cancel">Annuler</button>
-        <button class="btn btn-gold" onclick="saveStockForm()" data-i18n="save">Enregistrer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Receipt Preview -->
-  <div class="modal-backdrop" id="receiptModal">
-    <div class="modal-card" style="max-width:380px;">
-      <div class="panel-header">
-        <div class="panel-title">🧾 <span data-i18n="receipt_title">Ticket de Caisse</span></div>
-        <button class="btn btn-sm" onclick="closeModal('receiptModal')">✕</button>
-      </div>
-      <div id="receiptPrintArea" style="background:#fff; color:#111; padding:16px; border-radius:8px; font-family:monospace; font-size:12.5px; line-height:1.5;"></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-        <button class="btn" onclick="closeModal('receiptModal')" data-i18n="close">Fermer</button>
-        <button class="btn btn-gold" onclick="window.print()">🖨️ <span data-i18n="print_receipt">Imprimer</span></button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toastBox"></div>
-
+  <script src="/static/brand.js"></script>
   <script>
-    // ==================== I18N DICTIONARY (FR / EN / AR) ====================
+    "use strict";
+    /* =====================================================================
+       Paradise — phone cashier app (/cashier).
+       Polls the same REST API as the desktop POS; X-Staff-Key comes from the
+       "ACCÈS CAISSIER" QR card (/cashier?key=…) or the login form and is kept
+       in localStorage (shared with /cashier/desktop).
+       ===================================================================== */
+    const KEY_STORE = "paradise_staff_key";
+    const LANG_STORE = "paradise_cashier_lang";
+    const PREFS_STORE = "paradise_phone_prefs";
+    const POLL_MS = 4000;
+    const MENU_POLL_MS = 30000;
+
     const I18N = {
       fr: {
-        app_subtitle: "Espace Caisse & Gestion POS",
-        sound_on: "Son: Activé",
-        sound_off: "Son: Coupé",
-        quick_calc: "Calculatrice (F2)",
-        waiter_calls: "Appels Serveur en Direct :",
-        tab_pos: "Commande Comptoir & Direct",
-        tab_stock: "Gestion de Stock",
-        tab_menu: "Gestion de Menu",
-        tab_sales: "Gestion de Vente",
-        tab_calc: "Calculatrice & Monnaie",
-        pos_select_items: "Sélection des Plats (Comptoir)",
-        search_dish: "Rechercher un plat...",
-        counter_ticket: "Ticket Comptoir",
-        clear_ticket: "Vider",
-        order_channel: "Type de commande",
-        channel_counter: "Comptoir (Emporter / Direct)",
-        channel_table: "Table en Salle (N° 1–32)",
-        table_num: "Numéro de Table",
-        empty_cart: "Cliquez sur un plat à gauche pour l'ajouter au ticket.",
-        kitchen_note: "Note cuisine (ex: sans oignon, bien cuit)...",
-        total_to_pay: "TOTAL À PAYER",
-        calc_change: "Rendu Monnaie",
-        validate_send: "Encaisser & Envoyer",
-        live_orders_title: "Commandes en Direct (Tables QR & Comptoir)",
-        filter_active: "En cours",
-        filter_all: "Toutes",
-        refresh: "Actualiser",
-        stock_kpi_total: "Articles en Stock",
-        stock_kpi_low: "Alertes Stock Bas",
-        stock_kpi_value: "Valeur Estimée du Stock",
-        stock_title: "Inventaire & Gestion de Stock",
-        search_stock: "Rechercher ingrédient...",
-        low_stock_only: "Stock bas uniquement",
-        add_stock_btn: "Nouvel Article",
-        col_item: "Article",
-        col_category: "Catégorie",
-        col_qty: "Quantité",
-        col_threshold: "Seuil Alerte",
-        col_unit_cost: "Coût Unitaire",
-        col_quick_adjust: "Ajustement Rapide",
-        col_actions: "Actions",
-        menu_mgmt_title: "Gestion Complète de la Carte (Prix, Ajout, Suppression)",
-        all_categories: "Toutes les catégories",
-        add_dish_btn: "Ajouter un Plat",
-        col_dish_name: "Nom du Plat",
-        col_desc: "Description",
-        col_price: "Prix (DA)",
-        col_status: "Disponibilité",
-        sales_title: "Rapport & Gestion des Ventes",
-        period_today: "Aujourd'hui",
-        period_7d: "7 derniers jours",
-        period_all: "Tout l'historique",
-        source_all: "Comptoir + Tables QR",
-        source_counter: "Comptoir uniquement",
-        source_qr: "Tables QR uniquement",
-        export_csv: "Exporter CSV",
-        sales_kpi_rev: "Chiffre d'Affaires",
-        sales_kpi_orders: "Commandes Validées",
-        sales_kpi_avg: "Panier Moyen",
-        sales_kpi_split: "Comptoir / Tables QR",
-        top_dishes: "Top Plats Vendus",
-        sales_journal: "Journal des Ventes",
-        col_time: "Date / Heure",
-        col_channel: "Canal",
-        col_items: "Articles",
-        col_total: "Total",
-        available_now: "Disponible immédiatement sur la carte",
-        cancel: "Annuler",
-        save: "Enregistrer",
-        col_unit: "Unité",
-        receipt_title: "Ticket de Caisse",
-        close: "Fermer",
-        print_receipt: "Imprimer",
-        avail_yes: "Disponible",
-        avail_no: "Épuisé",
-        st_pending: "En attente",
-        st_preparing: "En préparation",
-        st_ready: "Prête",
-        st_paid: "Encaissée",
-        st_cancelled: "Annulée",
-        calc_std: "Calculatrice",
-        calc_change_tab: "Rendu Monnaie (DA)",
-        order_amount: "Montant Commande (DA)",
-        cash_given: "Espèces Reçues (DA)",
-        change_due: "MONNAIE À RENDRE",
-        missing_amount: "Manque",
-        counter_label: "COMPTOIR",
-        table_label: "TABLE",
-        resolve_btn: "Traité ✓"
+        login_title: "ESPACE CAISSIER", login_desc: "Scannez la carte « ACCÈS CAISSIER » ou entrez la clé du personnel.",
+        key_ph: "Clé personnel", login_btn: "Se connecter", login_bad: "Clé personnel invalide.", login_net: "Serveur injoignable. Réessayez.",
+        live: "En direct", offline: "Hors ligne — nouvelle tentative…",
+        tap_sound: "Touchez ici pour activer le son et la vibration des alertes.",
+        tab_orders: "Commandes", tab_calls: "Appels serveur", tab_calls_short: "Appels", tab_menu: "Menu & Stock", tab_menu_short: "Menu Stock", tab_qr: "QR Codes",
+        f_active: "En cours", f_pending: "En attente", f_preparing: "En préparation", f_ready: "Prêtes", f_paid: "Payées (auj.)", f_all: "Toutes",
+        st_pending: "En attente", st_preparing: "En préparation", st_ready: "Prête", st_paid: "Payée", st_cancelled: "Annulée",
+        a_preparing: "Préparer", a_ready: "Prête", a_paid: "Payée", a_cancel: "Annuler la commande", a_cancel_q: "Annuler la commande #{id} ?",
+        table: "TABLE", counter: "COMPTOIR", order_n: "Commande #{id}", note: "Note",
+        no_orders: "Aucune commande ici pour le moment.", no_calls: "Aucun appel en attente. Tout est calme.",
+        call_msg: "demande un serveur", call_done: "Traité", call_resolved: "Appel traité",
+        seg_dishes: "Plats", seg_stock: "Stock", search_ph: "Rechercher un plat…",
+        m_all: "Tous", m_out: "Épuisés", m_avail: "Disponibles", avail: "✓ Disponible", sold_out: "✕ Épuisé",
+        now_out: "{name} : épuisé", now_avail: "{name} : disponible", low: "Stock bas", no_results: "Aucun résultat.",
+        qr_desc: "Un seul fichier : Tables 01 → 32 (signées) + carte 33 « ACCÈS CAISSIER ». A4, 4 cartes par page.",
+        qr_download: "Download / Print All QR Codes (Tables 1-32 + Cashier)", qr_open: "Ouvrir la planche imprimable",
+        qr_warn: "La carte 33 contient la clé du personnel : ne l'affichez jamais en salle.",
+        qr_health: "Signature des QR", qr_src: "Source du secret", qr_fp: "Empreinte", qr_rot: "Tables régénérées", none: "aucune",
+        qr_src_env: "PARADISE_QR_SECRET ✓", qr_src_file: "fichier local", qr_src_generated: "⚠ généré au démarrage : définissez PARADISE_QR_SECRET sur Render",
+        settings: "Réglages", set_sound: "Son des alertes", set_vibrate: "Vibration", set_awake: "Écran toujours allumé", set_notif: "Notifications du téléphone",
+        notif_denied: "Notifications refusées dans le navigateur.", test_alert: "Tester l'alerte", install: "Installer sur l'écran d'accueil",
+        desktop: "Caisse complète (ordinateur)", logout: "Se déconnecter", logout_q: "Se déconnecter de ce téléphone ?",
+        new_order: "Nouvelle commande", new_order_txt: "Table {t} · {n} article(s) · {total}", new_call: "Appel serveur", new_call_txt: "La table {t} demande un serveur",
+        see: "Voir", saved: "Enregistré", err: "Erreur réseau — réessayez", status_set: "#{id} → {st}", test_title: "Test d'alerte", test_txt: "Son + vibration OK",
       },
       en: {
-        app_subtitle: "Cashier Register & POS Management",
-        sound_on: "Sound: On",
-        sound_off: "Sound: Muted",
-        quick_calc: "Calculator (F2)",
-        waiter_calls: "Live Waiter Calls:",
-        tab_pos: "Counter POS & Live Orders",
-        tab_stock: "Inventory / Stock",
-        tab_menu: "Menu Management",
-        tab_sales: "Sales & Reports",
-        tab_calc: "Calculator & Change",
-        pos_select_items: "Select Dishes (Counter Order)",
-        search_dish: "Search dish...",
-        counter_ticket: "Counter Ticket",
-        clear_ticket: "Clear",
-        order_channel: "Order Channel",
-        channel_counter: "Counter (Takeaway / Walk-in)",
-        channel_table: "Dining Table (#1–32)",
-        table_num: "Table Number",
-        empty_cart: "Click any dish on the left to add it to the counter ticket.",
-        kitchen_note: "Kitchen note (e.g. no onions, well done)...",
-        total_to_pay: "TOTAL DUE",
-        calc_change: "Change Calc",
-        validate_send: "Checkout & Send",
-        live_orders_title: "Live Orders (QR Tables & Counter)",
-        filter_active: "Active",
-        filter_all: "All",
-        refresh: "Refresh",
-        stock_kpi_total: "Total Stock Items",
-        stock_kpi_low: "Low Stock Alerts",
-        stock_kpi_value: "Estimated Stock Value",
-        stock_title: "Inventory & Stock Control",
-        search_stock: "Search ingredient...",
-        low_stock_only: "Low stock only",
-        add_stock_btn: "New Stock Item",
-        col_item: "Item",
-        col_category: "Category",
-        col_qty: "Quantity",
-        col_threshold: "Alert Min",
-        col_unit_cost: "Unit Cost",
-        col_quick_adjust: "Quick Adjust",
-        col_actions: "Actions",
-        menu_mgmt_title: "Full Menu Management (Prices, Add, Remove)",
-        all_categories: "All Categories",
-        add_dish_btn: "Add Dish",
-        col_dish_name: "Dish Name",
-        col_desc: "Description",
-        col_price: "Price (DA)",
-        col_status: "Availability",
-        sales_title: "Sales Analytics & Journal",
-        period_today: "Today",
-        period_7d: "Last 7 Days",
-        period_all: "All Time",
-        source_all: "Counter + QR Tables",
-        source_counter: "Counter Only",
-        source_qr: "QR Tables Only",
-        export_csv: "Export CSV",
-        sales_kpi_rev: "Total Revenue",
-        sales_kpi_orders: "Completed Orders",
-        sales_kpi_avg: "Average Ticket",
-        sales_kpi_split: "Counter / QR Tables",
-        top_dishes: "Top Selling Dishes",
-        sales_journal: "Sales Journal",
-        col_time: "Date / Time",
-        col_channel: "Channel",
-        col_items: "Items",
-        col_total: "Total",
-        available_now: "Available immediately on customer menu",
-        cancel: "Cancel",
-        save: "Save",
-        col_unit: "Unit",
-        receipt_title: "Cashier Receipt",
-        close: "Close",
-        print_receipt: "Print",
-        avail_yes: "Available",
-        avail_no: "Sold Out",
-        st_pending: "Pending",
-        st_preparing: "Preparing",
-        st_ready: "Ready",
-        st_paid: "Paid",
-        st_cancelled: "Cancelled",
-        calc_std: "Calculator",
-        calc_change_tab: "Change Due (DA)",
-        order_amount: "Order Total (DA)",
-        cash_given: "Cash Received (DA)",
-        change_due: "CHANGE TO RETURN",
-        missing_amount: "Short by",
-        counter_label: "COUNTER",
-        table_label: "TABLE",
-        resolve_btn: "Done ✓"
+        login_title: "CASHIER ACCESS", login_desc: "Scan the “ACCÈS CAISSIER” card or enter the staff key.",
+        key_ph: "Staff key", login_btn: "Sign in", login_bad: "Invalid staff key.", login_net: "Server unreachable. Try again.",
+        live: "Live", offline: "Offline — retrying…",
+        tap_sound: "Tap here to enable alert sound and vibration.",
+        tab_orders: "Orders", tab_calls: "Waiter Calls", tab_calls_short: "Waiter Calls", tab_menu: "Menu & Stock", tab_menu_short: "Menu Stock", tab_qr: "QR Codes",
+        f_active: "Active", f_pending: "Pending", f_preparing: "Preparing", f_ready: "Ready", f_paid: "Paid (today)", f_all: "All",
+        st_pending: "Pending", st_preparing: "Preparing", st_ready: "Ready", st_paid: "Paid", st_cancelled: "Cancelled",
+        a_preparing: "Preparing", a_ready: "Ready", a_paid: "Paid", a_cancel: "Cancel order", a_cancel_q: "Cancel order #{id}?",
+        table: "TABLE", counter: "COUNTER", order_n: "Order #{id}", note: "Note",
+        no_orders: "No orders here right now.", no_calls: "No waiter calls. All calm.",
+        call_msg: "is calling a waiter", call_done: "Done", call_resolved: "Call handled",
+        seg_dishes: "Dishes", seg_stock: "Stock", search_ph: "Search a dish…",
+        m_all: "All", m_out: "Sold out", m_avail: "Available", avail: "✓ Available", sold_out: "✕ Sold out",
+        now_out: "{name}: sold out", now_avail: "{name}: available", low: "Low stock", no_results: "No results.",
+        qr_desc: "One single file: Tables 01 → 32 (signed) + card 33 “ACCÈS CAISSIER”. A4, 4 cards per page.",
+        qr_download: "Download / Print All QR Codes (Tables 1-32 + Cashier)", qr_open: "Open the printable sheet",
+        qr_warn: "Card 33 holds the staff key: never display it in the dining room.",
+        qr_health: "QR signature", qr_src: "Secret source", qr_fp: "Fingerprint", qr_rot: "Regenerated tables", none: "none",
+        qr_src_env: "PARADISE_QR_SECRET ✓", qr_src_file: "local file", qr_src_generated: "⚠ generated at startup: set PARADISE_QR_SECRET on Render",
+        settings: "Settings", set_sound: "Alert sound", set_vibrate: "Vibration", set_awake: "Keep screen on", set_notif: "Phone notifications",
+        notif_denied: "Notifications blocked in the browser.", test_alert: "Test the alert", install: "Install on home screen",
+        desktop: "Full POS (computer)", logout: "Sign out", logout_q: "Sign out of this phone?",
+        new_order: "New order", new_order_txt: "Table {t} · {n} item(s) · {total}", new_call: "Waiter call", new_call_txt: "Table {t} is calling a waiter",
+        see: "View", saved: "Saved", err: "Network error — try again", status_set: "#{id} → {st}", test_title: "Alert test", test_txt: "Sound + vibration OK",
       },
       ar: {
-        app_subtitle: "واجهة الكاشير وإدارة المطعم POS",
-        sound_on: "الصوت: مفعّل",
-        sound_off: "الصوت: صامت",
-        quick_calc: "الآلة الحاسبة (F2)",
-        waiter_calls: "نداءات الطاولات المباشرة:",
-        tab_pos: "طلبات الكونتوار والمباشر",
-        tab_stock: "إدارة المخزون",
-        tab_menu: "إدارة القائمة (المنيو)",
-        tab_sales: "إدارة المبيعات",
-        tab_calc: "الآلة الحاسبة والصرف",
-        pos_select_items: "اختيار الأطباق (طلب كونتوار)",
-        search_dish: "ابحث عن طبق...",
-        counter_ticket: "تذكرة الكونتوار",
-        clear_ticket: "إفراغ",
-        order_channel: "نوع الطلب",
-        channel_counter: "كونتوار (سفري / مباشر)",
-        channel_table: "طاولة في الصالة (1–32)",
-        table_num: "رقم الطاولة",
-        empty_cart: "اضغط على أي طبق لإضافته إلى تذكرة الكونتوار.",
-        kitchen_note: "ملاحظة للمطبخ (بدون بصل، طهي جيد)...",
-        total_to_pay: "المجموع للدفع",
-        calc_change: "حساب الصرف",
-        validate_send: "تحصيل وإرسال للمطبخ",
-        live_orders_title: "الطلبات المباشرة (طاولات QR والكونتوار)",
-        filter_active: "قيد التنفيذ",
-        filter_all: "الكل",
-        refresh: "تحديث",
-        stock_kpi_total: "مواد المخزون",
-        stock_kpi_low: "تنبيهات نقص المخزون",
-        stock_kpi_value: "القيمة التقديرية للمخزون",
-        stock_title: "الجرد وإدارة المخزون",
-        search_stock: "بحث في المخزون...",
-        low_stock_only: "النواقص فقط",
-        add_stock_btn: "إضافة مادة",
-        col_item: "المادة",
-        col_category: "الفئة",
-        col_qty: "الكمية",
-        col_threshold: "حد التنبيه",
-        col_unit_cost: "سعر الوحدة",
-        col_quick_adjust: "تعديل سريع",
-        col_actions: "إجراءات",
-        menu_mgmt_title: "إدارة قائمة الطعام (الأسعار، الإضافة، الحذف)",
-        all_categories: "جميع الفئات",
-        add_dish_btn: "إضافة طبق جديد",
-        col_dish_name: "اسم الطبق",
-        col_desc: "الوصف",
-        col_price: "السعر (دج)",
-        col_status: "التوفر",
-        sales_title: "تقارير وإدارة المبيعات",
-        period_today: "اليوم",
-        period_7d: "آخر 7 أيام",
-        period_all: "كل السجل",
-        source_all: "الكونتوار + طاولات QR",
-        source_counter: "الكونتوار فقط",
-        source_qr: "طاولات QR فقط",
-        export_csv: "تصدير CSV",
-        sales_kpi_rev: "رقم الأعمال (المداخيل)",
-        sales_kpi_orders: "الطلبات المؤكدة",
-        sales_kpi_avg: "متوسط الفاتورة",
-        sales_kpi_split: "الكونتوار / طاولات QR",
-        top_dishes: "الأطباق الأكثر مبيعاً",
-        sales_journal: "سجل المبيعات",
-        col_time: "التاريخ / الوقت",
-        col_channel: "المصدر",
-        col_items: "الأطباق",
-        col_total: "المجموع",
-        available_now: "متوفر فوراً في قائمة الزبائن",
-        cancel: "إلغاء",
-        save: "حفظ",
-        col_unit: "الوحدة",
-        receipt_title: "وصل الدفع",
-        close: "إغلاق",
-        print_receipt: "طباعة",
-        avail_yes: "متوفر",
-        avail_no: "نفد",
-        st_pending: "قيد الانتظار",
-        st_preparing: "قيد التحضير",
-        st_ready: "جاهز",
-        st_paid: "مدفوع",
-        st_cancelled: "ملغى",
-        calc_std: "آلة حاسبة",
-        calc_change_tab: "حساب الباقي (دج)",
-        order_amount: "مبلغ الطلب (دج)",
-        cash_given: "المبلغ المدفوع (دج)",
-        change_due: "الباقي للزبون",
-        missing_amount: "ينقص",
-        counter_label: "كونتوار",
-        table_label: "طاولة",
-        resolve_btn: "تم ✓"
-      }
+        login_title: "دخول الكاشير", login_desc: "امسح بطاقة « ACCÈS CAISSIER » أو أدخل مفتاح الموظفين.",
+        key_ph: "مفتاح الموظفين", login_btn: "دخول", login_bad: "مفتاح غير صالح.", login_net: "تعذر الاتصال بالخادم. حاول مجددًا.",
+        live: "مباشر", offline: "غير متصل — إعادة المحاولة…",
+        tap_sound: "المس هنا لتفعيل صوت واهتزاز التنبيهات.",
+        tab_orders: "الطلبات", tab_calls: "نداءات النادل", tab_calls_short: "النداءات", tab_menu: "القائمة والمخزون", tab_menu_short: "القائمة", tab_qr: "رموز QR",
+        f_active: "الجارية", f_pending: "في الانتظار", f_preparing: "قيد التحضير", f_ready: "جاهزة", f_paid: "مدفوعة (اليوم)", f_all: "الكل",
+        st_pending: "في الانتظار", st_preparing: "قيد التحضير", st_ready: "جاهزة", st_paid: "مدفوعة", st_cancelled: "ملغاة",
+        a_preparing: "تحضير", a_ready: "جاهزة", a_paid: "مدفوعة", a_cancel: "إلغاء الطلب", a_cancel_q: "إلغاء الطلب #{id}؟",
+        table: "طاولة", counter: "الكونتوار", order_n: "طلب #{id}", note: "ملاحظة",
+        no_orders: "لا توجد طلبات هنا حاليًا.", no_calls: "لا توجد نداءات. كل شيء هادئ.",
+        call_msg: "تطلب نادلًا", call_done: "تم", call_resolved: "تمت معالجة النداء",
+        seg_dishes: "الأطباق", seg_stock: "المخزون", search_ph: "ابحث عن طبق…",
+        m_all: "الكل", m_out: "نفدت", m_avail: "متوفرة", avail: "✓ متوفر", sold_out: "✕ نفد",
+        now_out: "{name}: نفد", now_avail: "{name}: متوفر", low: "مخزون منخفض", no_results: "لا نتائج.",
+        qr_desc: "ملف واحد: الطاولات 01 ← 32 (موقّعة) + البطاقة 33 « ACCÈS CAISSIER ». A4، 4 بطاقات في الصفحة.",
+        qr_download: "تحميل / طباعة جميع رموز QR (الطاولات 1-32 + الكاشير)", qr_open: "فتح صفحة الطباعة",
+        qr_warn: "البطاقة 33 تحتوي على مفتاح الموظفين: لا تعرضها أبدًا في القاعة.",
+        qr_health: "توقيع رموز QR", qr_src: "مصدر السر", qr_fp: "البصمة", qr_rot: "طاولات مُجدَّدة", none: "لا شيء",
+        qr_src_env: "PARADISE_QR_SECRET ✓", qr_src_file: "ملف محلي", qr_src_generated: "⚠ مولّد عند التشغيل: عيّن PARADISE_QR_SECRET على Render",
+        settings: "الإعدادات", set_sound: "صوت التنبيهات", set_vibrate: "الاهتزاز", set_awake: "إبقاء الشاشة مضاءة", set_notif: "إشعارات الهاتف",
+        notif_denied: "الإشعارات محظورة في المتصفح.", test_alert: "اختبار التنبيه", install: "تثبيت على الشاشة الرئيسية",
+        desktop: "الكاشير الكامل (حاسوب)", logout: "تسجيل الخروج", logout_q: "تسجيل الخروج من هذا الهاتف؟",
+        new_order: "طلب جديد", new_order_txt: "طاولة {t} · {n} صنف · {total}", new_call: "نداء نادل", new_call_txt: "الطاولة {t} تطلب نادلًا",
+        see: "عرض", saved: "تم الحفظ", err: "خطأ في الشبكة — حاول مجددًا", status_set: "#{id} ← {st}", test_title: "اختبار التنبيه", test_txt: "الصوت والاهتزاز يعملان",
+      },
     };
 
-    // ==================== GLOBAL STATE ====================
-    let currentLang = localStorage.getItem("paradise_cashier_lang") || "fr";
-    let menuItems = [];
-    let ordersList = [];
-    let stockItems = [];
-    let activeAlerts = [];
-    let counterCart = []; // [{id, name, priceNum, qty}]
-    let selectedPosCat = "ALL";
-    let currentOrderFilter = "active";
-    let soundEnabled = true;
-    let lastKnownMaxOrderId = 0;
+    // ------------------------------------------------------------ state
+    let lang = localStorage.getItem(LANG_STORE) || "fr";
+    if (!I18N[lang]) lang = "fr";
+    let staffKey = localStorage.getItem(KEY_STORE) || "";
+    const prefs = Object.assign({ sound: true, vibrate: true, awake: false, notif: false },
+      JSON.parse(localStorage.getItem(PREFS_STORE) || "{}"));
+    let orders = [], alerts = [], menu = [], stock = [];
+    let orderFilter = "active", menuMode = "dishes", menuFilter = "all", currentTab = "orders";
+    let maxOrderId = null, maxAlertId = null;
+    const freshOrders = new Set(), freshAlerts = new Set();
+    const pendingStatus = new Map();   // order id -> status being saved (optimistic UI)
+    let pollTimer = null, menuTimer = null, online = true, audioCtx = null, wakeLock = null, installEvt = null;
 
-    // Calculator State
-    let calcMode = "std"; // 'std' | 'change'
-    let calcExpr = "";
-    let calcDisplay = "0";
-    let changeOrderTotal = 0;
-    let changeCashGiven = 0;
+    // ------------------------------------------------------------ helpers
+    function t(k, vars) {
+      let s = (I18N[lang] && I18N[lang][k]) || I18N.fr[k] || k;
+      if (vars) for (const [a, b] of Object.entries(vars)) s = s.split(`{${a}}`).join(b);
+      return s;
+    }
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const fmtDA = n => `${Math.round(Number(n) || 0).toLocaleString("fr-FR")} DA`;
+    const hhmm = s => (String(s || "").split(" ")[1] || "").slice(0, 5);
+    const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    const savePrefs = () => localStorage.setItem(PREFS_STORE, JSON.stringify(prefs));
 
-    function t(key) {
-      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.fr[key] || key;
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
-    function parsePriceNumber(priceStr) {
-      if (typeof priceStr === "number") return priceStr;
-      const cleaned = String(priceStr || "0").replace(/[^\d.]/g, "");
-      return parseFloat(cleaned) || 0;
+    /* Same rules as split_order_items() in cashier_pos_qt.py: comma split that respects []/(). */
+    function splitItems(text) {
+      const parts = []; let cur = "", depth = 0;
+      for (const ch of String(text || "")) {
+        if (ch === "[" || ch === "(") depth++;
+        else if (ch === "]" || ch === ")") depth = Math.max(0, depth - 1);
+        if (ch === "," && depth === 0) { parts.push(cur); cur = ""; } else cur += ch;
+      }
+      parts.push(cur);
+      return parts.map(p => p.trim()).filter(Boolean).map(raw => {
+        let options = [];
+        const m = raw.match(/^(.*?)\s*\[(.*)\]\s*$/);
+        if (m) { raw = m[1]; options = m[2].split(" · ").map(s => s.trim()).filter(Boolean); }
+        const q = raw.match(/^(\d+)\s*[x×]\s*(.+)$/i);
+        return q ? { qty: +q[1], name: q[2].trim(), options } : { qty: 1, name: raw, options };
+      });
     }
 
-    function formatDA(num) {
-      return `${Math.round(num).toLocaleString("fr-FR")} DA`;
+    async function api(path, opts = {}) {
+      const headers = Object.assign({}, opts.headers || {}, { "X-Staff-Key": staffKey });
+      if (opts.body && typeof opts.body !== "string") { headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(opts.body); }
+      const res = await fetch(path, Object.assign({}, opts, { headers, cache: "no-store" }));
+      if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
+      return res.json();
     }
 
-    function showToast(msg) {
-      const box = document.getElementById("toastBox");
-      box.textContent = msg;
-      box.classList.add("show");
-      clearTimeout(box._timer);
-      box._timer = setTimeout(() => box.classList.remove("show"), 2600);
-    }
-
-    // ==================== SOUND NOTIFICATION ====================
-    function playChime() {
-      if (!soundEnabled) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.12);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.46);
-      } catch (e) {}
-    }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      const btn = document.getElementById("soundToggleBtn");
-      btn.innerHTML = soundEnabled
-        ? `🔔 <span>${t("sound_on")}</span>`
-        : `🔕 <span>${t("sound_off")}</span>`;
-    }
-
-    // ==================== LANGUAGE SWITCHING ====================
-    function setLanguage(lang) {
-      currentLang = lang;
-      localStorage.setItem("paradise_cashier_lang", lang);
+    // ------------------------------------------------------------ i18n
+    function applyLang() {
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-
-      document.querySelectorAll(".lang-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.lang === lang);
-      });
-
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const k = el.getAttribute("data-i18n");
-        if (I18N[lang][k]) el.textContent = I18N[lang][k];
-      });
-
-      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
-        const k = el.getAttribute("data-i18n-placeholder");
-        if (I18N[lang][k]) el.placeholder = I18N[lang][k];
-      });
-
-      renderPosCategories();
-      renderPosMenu();
-      renderCart();
-      renderLiveOrders();
-      renderStockTable();
-      renderMenuMgmtTable();
-      renderSalesView();
-      renderCalculators();
+      document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+      document.querySelectorAll("[data-lang]").forEach(el => el.classList.toggle("on", el.dataset.lang === lang));
+      $("langBtn").textContent = lang === "ar" ? "ع" : lang.toUpperCase();
+      setLive(online);
+      renderAll();
     }
+    function setLang(l) { lang = l; localStorage.setItem(LANG_STORE, l); applyLang(); }
+    function cycleLang() { setLang({ fr: "en", en: "ar", ar: "fr" }[lang]); }
 
-    // ==================== NAVIGATION ====================
-    function switchTab(tabName) {
-      document.querySelectorAll(".nav-tab").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === tabName);
-      });
-      document.querySelectorAll(".view-section").forEach(sec => {
-        sec.classList.toggle("active", sec.id === `view-${tabName}`);
-      });
-      if (tabName === "sales") renderSalesView();
-      if (tabName === "calculator") renderCalculators();
-    }
-
-    // ==================== API DATA LOADING ====================
-    async function fetchMenu() {
-      const res = await fetch("/api/menu");
-      menuItems = await res.json();
-      document.getElementById("menuCountBadge").textContent = menuItems.length;
-      renderPosCategories();
-      renderPosMenu();
-      populateMenuCategoriesDropdown();
-      renderMenuMgmtTable();
-    }
-
-    async function fetchOrders(isPoll = false) {
-      const res = await fetch("/api/orders");
-      const data = await res.json();
-      if (data.length > 0) {
-        const maxId = Math.max(...data.map(o => o.id));
-        if (isPoll && lastKnownMaxOrderId > 0 && maxId > lastKnownMaxOrderId) {
-          playChime();
-          showToast("🔔 Nouvelle commande reçue !");
-        }
-        lastKnownMaxOrderId = maxId;
+    // ------------------------------------------------------------ login
+    function keyFromUrl() {
+      const params = new URLSearchParams(location.search);
+      const k = (params.get("key") || "").trim();
+      if (params.has("key")) {
+        // Never leave the staff key in the address bar, history or a screenshot.
+        params.delete("key");
+        const q = params.toString();
+        history.replaceState(null, "", location.pathname + (q ? `?${q}` : "") + location.hash);
       }
-      ordersList = data;
-      const activeCount = ordersList.filter(o => ["pending", "preparing", "ready"].includes(o.status)).length;
-      document.getElementById("activeOrdersBadge").textContent = activeCount;
-      renderLiveOrders();
-      renderSalesView();
+      return k;
     }
 
-    async function fetchStock() {
-      const res = await fetch("/api/stock");
-      stockItems = await res.json();
-      const lowCount = stockItems.filter(s => s.quantity <= s.min_threshold).length;
-      const totalVal = stockItems.reduce((acc, s) => acc + (s.quantity * (s.unit_cost || 0)), 0);
-
-      document.getElementById("lowStockBadge").textContent = lowCount;
-      document.getElementById("stockTotalItems").textContent = stockItems.length;
-      document.getElementById("stockLowCount").textContent = lowCount;
-      document.getElementById("stockTotalValue").textContent = formatDA(totalVal);
-      renderStockTable();
-    }
-
-    async function fetchAlerts() {
-      const res = await fetch("/api/alerts");
-      activeAlerts = await res.json();
-      const banner = document.getElementById("alertsBanner");
-      const chips = document.getElementById("alertChips");
-      if (activeAlerts.length === 0) {
-        banner.classList.remove("visible");
-        chips.innerHTML = "";
-        return;
-      }
-      banner.classList.add("visible");
-      chips.innerHTML = activeAlerts.map(a => `
-        <span class="alert-chip">
-          Table N°${a.table_number} (${a.created_at.slice(11, 16)})
-          <button class="btn btn-sm btn-emerald" style="padding:2px 8px; font-size:11px;" onclick="resolveAlert(${a.id})">${t("resolve_btn")}</button>
-        </span>
-      `).join("");
-    }
-
-    async function resolveAlert(id) {
-      await fetch(`/api/alerts/${id}/resolve`, { method: "POST" });
-      fetchAlerts();
-    }
-
-    // ==================== 1. POS COUNTER ORDERING ====================
-    function initTableDropdown() {
-      const sel = document.getElementById("posTableNumber");
-      let opts = "";
-      for (let i = 1; i <= 32; i++) {
-        opts += `<option value="${i}">Table N° ${String(i).padStart(2, "0")}</option>`;
-      }
-      sel.innerHTML = opts;
-    }
-
-    function toggleTableSelect() {
-      const type = document.getElementById("posOrderType").value;
-      document.getElementById("posTableSelectWrap").style.display = type === "table" ? "block" : "none";
-    }
-
-    function renderPosCategories() {
-      const cats = ["ALL", ...new Set(menuItems.map(i => i.category))];
-      const container = document.getElementById("posCatPills");
-      container.innerHTML = cats.map(c => `
-        <button class="cat-pill ${selectedPosCat === c ? "active" : ""}" onclick="selectPosCat('${c.replace(/'/g, "\\'")}')">
-          ${c === "ALL" ? t("all_categories") : c}
-        </button>
-      `).join("");
-    }
-
-    function selectPosCat(cat) {
-      selectedPosCat = cat;
-      renderPosCategories();
-      renderPosMenu();
-    }
-
-    function renderPosMenu() {
-      const query = document.getElementById("posSearch").value.trim().toLowerCase();
-      const grid = document.getElementById("posMenuGrid");
-      const filtered = menuItems.filter(item => {
-        const matchCat = selectedPosCat === "ALL" || item.category === selectedPosCat;
-        const matchQ = !query || item.name.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
-        return matchCat && matchQ;
-      });
-
-      grid.innerHTML = filtered.map(item => {
-        const soldOut = !item.available;
-        return `
-          <div class="pos-item-card ${soldOut ? "sold-out" : ""}" onclick="${soldOut ? "" : `addToCounterCart(${item.id})`}">
-            <div>
-              <div class="pos-item-cat">${item.category}</div>
-              <div class="pos-item-name">${item.name}</div>
-            </div>
-            <div class="pos-item-footer">
-              <span class="pos-item-price">${item.price}</span>
-              <span style="font-size:11px; color:${soldOut ? "#ff7b6b" : "var(--emerald)"}; font-weight:700;">
-                ${soldOut ? t("avail_no") : "+"}
-              </span>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function addToCounterCart(itemId) {
-      const dish = menuItems.find(m => m.id === itemId);
-      if (!dish || !dish.available) return;
-      const existing = counterCart.find(c => c.id === itemId);
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        counterCart.push({
-          id: dish.id,
-          name: dish.name,
-          priceNum: parsePriceNumber(dish.price),
-          qty: 1
-        });
-      }
-      renderCart();
-    }
-
-    function updateCartQty(itemId, delta) {
-      const idx = counterCart.findIndex(c => c.id === itemId);
-      if (idx === -1) return;
-      counterCart[idx].qty += delta;
-      if (counterCart[idx].qty <= 0) {
-        counterCart.splice(idx, 1);
-      }
-      renderCart();
-    }
-
-    function clearCart() {
-      counterCart = [];
-      document.getElementById("posOrderNotes").value = "";
-      renderCart();
-    }
-
-    function getCartTotal() {
-      return counterCart.reduce((sum, c) => sum + c.priceNum * c.qty, 0);
-    }
-
-    function renderCart() {
-      const list = document.getElementById("cartList");
-      const total = getCartTotal();
-      document.getElementById("cartTotalDisplay").textContent = formatDA(total);
-      changeOrderTotal = total;
-
-      if (counterCart.length === 0) {
-        list.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:28px 10px; font-size:13px;">${t("empty_cart")}</div>`;
-        return;
-      }
-
-      list.innerHTML = counterCart.map(c => `
-        <div class="cart-row">
-          <div class="cart-row-info">
-            <div class="cart-row-title">${c.name}</div>
-            <div class="cart-row-sub">${formatDA(c.priceNum)} × ${c.qty} = <strong>${formatDA(c.priceNum * c.qty)}</strong></div>
-          </div>
-          <div class="qty-controls">
-            <button class="qty-btn" onclick="updateCartQty(${c.id}, -1)">-</button>
-            <span style="font-weight:800; min-width:18px; text-align:center;">${c.qty}</span>
-            <button class="qty-btn" onclick="updateCartQty(${c.id}, 1)">+</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function openChangeHelperFromCart() {
-      changeOrderTotal = getCartTotal();
-      changeCashGiven = 0;
-      calcMode = "change";
-      const drawer = document.getElementById("floatingCalcDrawer");
-      drawer.classList.add("open");
-      renderCalculators();
-    }
-
-    async function submitCounterOrder() {
-      if (counterCart.length === 0) {
-        showToast("⚠️ Ticket vide !");
-        return;
-      }
-      const orderTypeSel = document.getElementById("posOrderType").value;
-      const tableNum = orderTypeSel === "table" ? parseInt(document.getElementById("posTableNumber").value, 10) : 0;
-      const notes = document.getElementById("posOrderNotes").value.trim();
-      const itemsText = counterCart.map(c => `${c.qty}x ${c.name}`).join(", ");
-      const total = getCartTotal();
-
-      const payload = {
-        table_number: tableNum,
-        items: itemsText,
-        total_price: total,
-        notes: notes,
-        order_type: orderTypeSel === "table" ? "qr_table" : "comptoir",
-        payment_method: "cash",
-        status: "preparing"
-      };
-
-      const res = await staffFetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) {
-        showToast("⛔ Commande refusée : clé personnel invalide");
-        return;
-      }
-      const created = await res.json();
-
-      openReceiptModal({
-        id: created.order_id,
-        table_number: tableNum,
-        items: [...counterCart],
-        total_price: total,
-        notes: notes,
-        created_at: created.created_at || new Date().toLocaleString("fr-FR")
-      });
-
-      clearCart();
-      fetchOrders();
-      showToast(`✅ Commande #${created.order_id} enregistrée !`);
-    }
-
-    // Staff-authenticated requests: the server only accepts cashier orders that carry the
-    // staff key (PARADISE_STAFF_KEY / table_secrets.json), so customers cannot spoof tables.
-    async function staffFetch(url, opts = {}) {
-      const send = key => fetch(url, { ...opts, headers: { ...(opts.headers || {}), "X-Staff-Key": key } });
-      let key = localStorage.getItem("paradise_staff_key") || "";
-      let res = await send(key);
-      if (res.status === 403) {
-        const entered = window.prompt("Clé personnel (staff key) :");
-        if (entered && entered.trim()) {
-          key = entered.trim();
-          res = await send(key);
-          if (res.ok) localStorage.setItem("paradise_staff_key", key);
-        }
-      }
-      return res;
-    }
-
-    function openReceiptModal(receipt) {
-      const area = document.getElementById("receiptPrintArea");
-      const channelText = receipt.table_number === 0 ? "COMPTOIR / EMPORTER" : `TABLE N° ${String(receipt.table_number).padStart(2, "0")}`;
-      const linesHtml = Array.isArray(receipt.items)
-        ? receipt.items.map(i => `<div style="display:flex; justify-content:space-between;"><span>${i.qty}x ${i.name}</span><span>${Math.round(i.priceNum * i.qty)} DA</span></div>`).join("")
-        : `<div>${receipt.items}</div>`;
-
-      area.innerHTML = `
-        <div style="text-align:center; border-bottom:1px dashed #333; padding-bottom:8px; margin-bottom:8px;">
-          <img src="/static/crest.svg" alt="" style="width:54px; height:auto; display:block; margin:0 auto 4px;" />
-          <strong style="font-size:15px;">PARADISE RESTAURANT</strong><br/>
-          <span>Tlemcen • Tél: 054123455</span><br/>
-          <span>Ticket #${receipt.id} — ${channelText}</span><br/>
-          <small>${receipt.created_at}</small>
-        </div>
-        <div style="margin-bottom:8px;">${linesHtml}</div>
-        ${receipt.notes ? `<div style="font-size:11px; margin-bottom:8px;">Note: ${receipt.notes}</div>` : ""}
-        <div style="border-top:1px dashed #333; padding-top:8px; display:flex; justify-content:space-between; font-weight:bold; font-size:14px;">
-          <span>TOTAL TTC</span>
-          <span>${Math.round(receipt.total_price)} DA</span>
-        </div>
-        <div style="text-align:center; margin-top:10px; font-size:11px;">Merci de votre visite !</div>
-      `;
-      document.getElementById("receiptModal").classList.add("open");
-    }
-
-    // ==================== LIVE ORDERS FEED ====================
-    function setOrderFilter(filter, btn) {
-      currentOrderFilter = filter;
-      btn.parentElement.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderLiveOrders();
-    }
-
-    function renderLiveOrders() {
-      const grid = document.getElementById("liveOrdersGrid");
-      const filtered = ordersList.filter(o => {
-        if (currentOrderFilter === "active") {
-          return ["pending", "preparing", "ready"].includes(o.status);
-        }
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div style="color:var(--text-muted); font-size:13px; padding:12px;">Aucune commande dans cette vue.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(o => {
-        const isCounter = o.table_number === 0 || o.order_type === "comptoir";
-        const badgeLabel = isCounter ? `🧾 ${t("counter_label")}` : `📱 ${t("table_label")} ${String(o.table_number).padStart(2, "0")}`;
-        const statusKey = `st_${o.status}`;
-        return `
-          <div class="order-card status-${o.status}">
-            <div class="order-top">
-              <div>
-                <strong style="color:var(--gold); font-size:14px;">#${o.id}</strong>
-                <span style="margin-inline-start:6px; font-weight:800; font-size:13px;">${badgeLabel}</span>
-              </div>
-              <span class="order-badge badge-${o.status}">${t(statusKey)}</span>
-            </div>
-
-            <div class="order-items-text">
-              ${o.items}
-              ${o.notes ? `<div style="color:var(--amber); font-size:11.5px; margin-top:4px;">📝 ${o.notes}</div>` : ""}
-            </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-secondary);">
-              <span>🕒 ${o.created_at.slice(11, 16)}</span>
-              <strong style="color:var(--gold-bright); font-size:15px;">${formatDA(o.total_price)}</strong>
-            </div>
-
-            <div class="order-actions">
-              ${o.status === "pending" ? `<button class="btn btn-sm btn-gold" onclick="changeOrderStatus(${o.id}, 'preparing')">👨‍🍳 Préparer</button>` : ""}
-              ${o.status === "preparing" ? `<button class="btn btn-sm btn-emerald" onclick="changeOrderStatus(${o.id}, 'ready')">✅ Prête</button>` : ""}
-              ${["pending", "preparing", "ready"].includes(o.status) ? `<button class="btn btn-sm btn-gold" onclick="changeOrderStatus(${o.id}, 'paid')">💵 Encaisser</button>` : ""}
-              <button class="btn btn-sm" onclick='openReceiptModal(${JSON.stringify({id: o.id, table_number: o.table_number, items: o.items, total_price: o.total_price, notes: o.notes, created_at: o.created_at}).replace(/'/g, "&#39;")})'>🖨️</button>
-              ${o.status !== "cancelled" && o.status !== "paid" ? `<button class="btn btn-sm btn-crimson" onclick="changeOrderStatus(${o.id}, 'cancelled')">✕</button>` : ""}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function changeOrderStatus(orderId, newStatus) {
-      await fetch(`/api/orders/${orderId}/status`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: newStatus })
-      });
-      fetchOrders();
-      showToast(`Commande #${orderId} → ${t("st_" + newStatus)}`);
-    }
-
-    // ==================== 2. GESTION DE STOCK ====================
-    function renderStockTable() {
-      const q = document.getElementById("stockSearch").value.trim().toLowerCase();
-      const lowOnly = document.getElementById("stockLowOnly").checked;
-      const tbody = document.getElementById("stockTableBody");
-
-      const filtered = stockItems.filter(s => {
-        const isLow = s.quantity <= s.min_threshold;
-        if (lowOnly && !isLow) return false;
-        if (q && !s.name.toLowerCase().includes(q) && !s.category.toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      tbody.innerHTML = filtered.map(s => {
-        const isLow = s.quantity <= s.min_threshold;
-        return `
-          <tr class="${isLow ? "low-stock-row" : ""}">
-            <td>
-              <strong>${s.name}</strong>
-              ${isLow ? `<span class="order-badge badge-cancelled" style="margin-inline-start:6px;">⚠️ BAS</span>` : ""}
-            </td>
-            <td>${s.category}</td>
-            <td><strong style="color:${isLow ? "#ff7b6b" : "var(--emerald)"}; font-size:14px;">${s.quantity} ${s.unit}</strong></td>
-            <td>${s.min_threshold} ${s.unit}</td>
-            <td>${formatDA(s.unit_cost || 0)}</td>
-            <td>
-              <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                <button class="btn btn-sm btn-crimson" onclick="adjustStock(${s.id}, -1)">-1</button>
-                <button class="btn btn-sm btn-emerald" onclick="adjustStock(${s.id}, 1)">+1</button>
-                <button class="btn btn-sm btn-emerald" onclick="adjustStock(${s.id}, 5)">+5</button>
-                <button class="btn btn-sm btn-emerald" onclick="adjustStock(${s.id}, 10)">+10</button>
-              </div>
-            </td>
-            <td>
-              <div style="display:flex; gap:5px;">
-                <button class="btn btn-sm" onclick="openStockModal(${s.id})">✏️</button>
-                <button class="btn btn-sm btn-crimson" onclick="deleteStockItem(${s.id})">🗑️</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    async function adjustStock(id, delta) {
-      await fetch(`/api/stock/${id}/adjust`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ delta })
-      });
-      fetchStock();
-    }
-
-    function openStockModal(stockId = null) {
-      const modal = document.getElementById("stockModal");
-      if (stockId) {
-        const item = stockItems.find(s => s.id === stockId);
-        document.getElementById("editStockId").value = item.id;
-        document.getElementById("stockFormName").value = item.name;
-        document.getElementById("stockFormCat").value = item.category;
-        document.getElementById("stockFormQty").value = item.quantity;
-        document.getElementById("stockFormUnit").value = item.unit;
-        document.getElementById("stockFormMin").value = item.min_threshold;
-        document.getElementById("stockFormCost").value = item.unit_cost || 0;
-      } else {
-        document.getElementById("editStockId").value = "";
-        document.getElementById("stockFormName").value = "";
-        document.getElementById("stockFormCat").value = "Ingrédients";
-        document.getElementById("stockFormQty").value = 10;
-        document.getElementById("stockFormUnit").value = "kg";
-        document.getElementById("stockFormMin").value = 3;
-        document.getElementById("stockFormCost").value = 0;
-      }
-      modal.classList.add("open");
-    }
-
-    async function saveStockForm() {
-      const id = document.getElementById("editStockId").value;
-      const payload = {
-        name: document.getElementById("stockFormName").value.trim(),
-        category: document.getElementById("stockFormCat").value.trim(),
-        quantity: parseFloat(document.getElementById("stockFormQty").value) || 0,
-        unit: document.getElementById("stockFormUnit").value.trim() || "unités",
-        min_threshold: parseFloat(document.getElementById("stockFormMin").value) || 0,
-        unit_cost: parseFloat(document.getElementById("stockFormCost").value) || 0
-      };
-      if (!payload.name) return;
-
-      if (id) {
-        await fetch(`/api/stock/${id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-      } else {
-        await fetch("/api/stock", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-      }
-      closeModal("stockModal");
-      fetchStock();
-      showToast("✅ Stock mis à jour !");
-    }
-
-    async function deleteStockItem(id) {
-      if (!confirm("Supprimer cet article du stock ?")) return;
-      await fetch(`/api/stock/${id}`, { method: "DELETE" });
-      fetchStock();
-    }
-
-    // ==================== 3. GESTION DE MENU ====================
-    function populateMenuCategoriesDropdown() {
-      const cats = [...new Set(menuItems.map(m => m.category))];
-      const sel = document.getElementById("menuMgmtCatFilter");
-      const currentVal = sel.value;
-      sel.innerHTML = `<option value="ALL">${t("all_categories")}</option>` +
-        cats.map(c => `<option value="${c}">${c}</option>`).join("");
-      if (cats.includes(currentVal)) sel.value = currentVal;
-
-      const datalist = document.getElementById("categorySuggestions");
-      datalist.innerHTML = cats.map(c => `<option value="${c}">`).join("");
-    }
-
-    function renderMenuMgmtTable() {
-      const q = document.getElementById("menuMgmtSearch").value.trim().toLowerCase();
-      const catFilter = document.getElementById("menuMgmtCatFilter").value;
-      const tbody = document.getElementById("menuMgmtBody");
-
-      const filtered = menuItems.filter(m => {
-        if (catFilter !== "ALL" && m.category !== catFilter) return false;
-        if (q && !m.name.toLowerCase().includes(q) && !m.description.toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      tbody.innerHTML = filtered.map(m => `
-        <tr>
-          <td style="color:var(--text-muted);">#${m.id}</td>
-          <td><span class="badge-count">${m.category}</span></td>
-          <td><strong>${m.name}</strong></td>
-          <td style="color:var(--text-secondary); max-width:260px;">${m.description || "—"}</td>
-          <td>
-            <div style="display:flex; gap:5px; align-items:center;">
-              <input type="text" class="form-input" id="inlinePrice_${m.id}" value="${m.price}" style="width:95px; padding:5px 8px;" />
-              <button class="btn btn-sm btn-gold" onclick="quickSavePrice(${m.id})">OK</button>
-            </div>
-          </td>
-          <td>
-            <button class="btn btn-sm ${m.available ? "btn-emerald" : "btn-crimson"}" onclick="toggleMenuAvail(${m.id})">
-              ${m.available ? `● ${t("avail_yes")}` : `● ${t("avail_no")}`}
-            </button>
-          </td>
-          <td>
-            <div style="display:flex; gap:5px;">
-              <button class="btn btn-sm" onclick="openMenuModal(${m.id})">✏️</button>
-              <button class="btn btn-sm btn-crimson" onclick="deleteMenuDish(${m.id})">🗑️</button>
-            </div>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    async function quickSavePrice(itemId) {
-      const val = document.getElementById(`inlinePrice_${itemId}`).value.trim();
-      if (!val) return;
-      await fetch(`/api/menu/${itemId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ price: val })
-      });
-      fetchMenu();
-      showToast("💰 Prix mis à jour !");
-    }
-
-    async function toggleMenuAvail(itemId) {
-      await fetch(`/api/menu/${itemId}/toggle`, { method: "PATCH" });
-      fetchMenu();
-      showToast("🔄 Disponibilité mise à jour !");
-    }
-
-    function openMenuModal(itemId = null) {
-      const modal = document.getElementById("menuModal");
-      if (itemId) {
-        const item = menuItems.find(m => m.id === itemId);
-        document.getElementById("menuModalTitle").textContent = `Modifier #${item.id}`;
-        document.getElementById("editMenuId").value = item.id;
-        document.getElementById("menuFormCategory").value = item.category;
-        document.getElementById("menuFormName").value = item.name;
-        document.getElementById("menuFormDesc").value = item.description || "";
-        document.getElementById("menuFormPrice").value = item.price;
-        document.getElementById("menuFormAvail").checked = !!item.available;
-      } else {
-        document.getElementById("menuModalTitle").textContent = t("add_dish_btn");
-        document.getElementById("editMenuId").value = "";
-        document.getElementById("menuFormCategory").value = "";
-        document.getElementById("menuFormName").value = "";
-        document.getElementById("menuFormDesc").value = "";
-        document.getElementById("menuFormPrice").value = "";
-        document.getElementById("menuFormAvail").checked = true;
-      }
-      modal.classList.add("open");
-    }
-
-    async function saveMenuForm() {
-      const id = document.getElementById("editMenuId").value;
-      const payload = {
-        category: document.getElementById("menuFormCategory").value.trim() || "Spécialités",
-        name: document.getElementById("menuFormName").value.trim(),
-        description: document.getElementById("menuFormDesc").value.trim(),
-        price: document.getElementById("menuFormPrice").value.trim() || "0 DA",
-        available: document.getElementById("menuFormAvail").checked ? 1 : 0
-      };
-      if (!payload.name) return;
-
-      if (id) {
-        await fetch(`/api/menu/${id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-      } else {
-        await fetch("/api/menu", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-      }
-      closeModal("menuModal");
-      fetchMenu();
-      showToast("✅ Carte mise à jour !");
-    }
-
-    async function deleteMenuDish(itemId) {
-      if (!confirm("Supprimer définitivement ce plat de la carte ?")) return;
-      await fetch(`/api/menu/${itemId}`, { method: "DELETE" });
-      fetchMenu();
-      showToast("🗑️ Plat supprimé");
-    }
-
-    // ==================== 4. GESTION DE VENTE ====================
-    function getFilteredSalesOrders() {
-      const period = document.getElementById("salesPeriodFilter").value;
-      const source = document.getElementById("salesSourceFilter").value;
-      const now = new Date();
-      const todayStr = now.toISOString().slice(0, 10);
-      const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000);
-
-      return ordersList.filter(o => {
-        if (o.status === "cancelled") return false;
-        const isCounter = o.table_number === 0 || o.order_type === "comptoir";
-        if (source === "comptoir" && !isCounter) return false;
-        if (source === "qr_table" && isCounter) return false;
-
-        if (period === "today") {
-          return (o.created_at || "").startsWith(todayStr);
-        }
-        if (period === "7d") {
-          const dt = new Date((o.created_at || "").replace(" ", "T"));
-          return !isNaN(dt) && dt >= sevenDaysAgo;
-        }
-        return true;
-      });
-    }
-
-    function renderSalesView() {
-      const filtered = getFilteredSalesOrders();
-      const totalRev = filtered.reduce((acc, o) => acc + (parseFloat(o.total_price) || 0), 0);
-      const count = filtered.length;
-      const avg = count > 0 ? totalRev / count : 0;
-
-      let counterRev = 0;
-      let qrRev = 0;
-      const dishCounts = {};
-
-      filtered.forEach(o => {
-        const val = parseFloat(o.total_price) || 0;
-        if (o.table_number === 0 || o.order_type === "comptoir") {
-          counterRev += val;
-        } else {
-          qrRev += val;
-        }
-
-        // Parse "2x Burger, 1x Tacos"
-        String(o.items || "").split(",").forEach(part => {
-          const trimmed = part.trim();
-          const m = trimmed.match(/^(\d+)x\s+(.+)$/i);
-          if (m) {
-            const qty = parseInt(m[1], 10);
-            const name = m[2].trim();
-            dishCounts[name] = (dishCounts[name] || 0) + qty;
-          } else if (trimmed) {
-            dishCounts[trimmed] = (dishCounts[trimmed] || 0) + 1;
-          }
-        });
-      });
-
-      document.getElementById("salesRevenue").textContent = formatDA(totalRev);
-      document.getElementById("salesOrderCount").textContent = count;
-      document.getElementById("salesAvgTicket").textContent = formatDA(avg);
-      document.getElementById("salesSplitText").textContent = `${formatDA(counterRev)} / ${formatDA(qrRev)}`;
-
-      const topSorted = Object.entries(dishCounts).sort((a, b) => b[1] - a[1]).slice(0, 8);
-      const topList = document.getElementById("topDishesList");
-      topList.innerHTML = topSorted.length === 0
-        ? `<div style="color:var(--text-muted); font-size:13px;">Aucune donnée sur cette période.</div>`
-        : topSorted.map(([name, qty], i) => `
-          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-deep); padding:9px 12px; border-radius:8px; border:1px solid var(--border-subtle);">
-            <span><strong style="color:var(--gold);">#${i + 1}</strong> ${name}</span>
-            <span class="badge-count">${qty} vendus</span>
-          </div>
-        `).join("");
-
-      const tbody = document.getElementById("salesJournalBody");
-      tbody.innerHTML = filtered.map(o => {
-        const isCounter = o.table_number === 0 || o.order_type === "comptoir";
-        return `
-          <tr>
-            <td><strong>#${o.id}</strong></td>
-            <td>${o.created_at}</td>
-            <td>${isCounter ? t("counter_label") : `${t("table_label")} ${o.table_number}`}</td>
-            <td>${o.items}</td>
-            <td><span class="order-badge badge-${o.status}">${t("st_" + o.status)}</span></td>
-            <td><strong style="color:var(--gold);">${formatDA(o.total_price)}</strong></td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function exportSalesCSV() {
-      const rows = getFilteredSalesOrders();
-      const header = ["ID", "Date", "Canal", "Table", "Articles", "Statut", "Total_DA"];
-      const csvLines = [header.join(",")];
-      rows.forEach(o => {
-        const canal = (o.table_number === 0 || o.order_type === "comptoir") ? "Comptoir" : "Table_QR";
-        const safeItems = `"${String(o.items || "").replace(/"/g, '""')}"`;
-        csvLines.push([o.id, `"${o.created_at}"`, canal, o.table_number, safeItems, o.status, o.total_price].join(","));
-      });
-      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `paradise_ventes_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    // ==================== 5. CALCULATRICE & RENDU MONNAIE ====================
-    function buildCalculatorMarkup() {
-      if (calcMode === "std") {
-        return `
-          <div class="calc-mode-tabs">
-            <button class="btn btn-sm btn-gold" onclick="setCalcMode('std')">🧮 ${t("calc_std")}</button>
-            <button class="btn btn-sm" onclick="setCalcMode('change')">💵 ${t("calc_change_tab")}</button>
-          </div>
-          <div class="calc-screen">
-            <div class="calc-expr">${calcExpr || "&nbsp;"}</div>
-            <div class="calc-main-val">${calcDisplay}</div>
-          </div>
-          <div class="calc-keypad">
-            <button class="calc-key clr" onclick="calcClear()">C</button>
-            <button class="calc-key op" onclick="calcBackspace()">⌫</button>
-            <button class="calc-key op" onclick="calcAppend('%')">%</button>
-            <button class="calc-key op" onclick="calcAppend('/')">÷</button>
-
-            <button class="calc-key" onclick="calcAppend('7')">7</button>
-            <button class="calc-key" onclick="calcAppend('8')">8</button>
-            <button class="calc-key" onclick="calcAppend('9')">9</button>
-            <button class="calc-key op" onclick="calcAppend('*')">×</button>
-
-            <button class="calc-key" onclick="calcAppend('4')">4</button>
-            <button class="calc-key" onclick="calcAppend('5')">5</button>
-            <button class="calc-key" onclick="calcAppend('6')">6</button>
-            <button class="calc-key op" onclick="calcAppend('-')">−</button>
-
-            <button class="calc-key" onclick="calcAppend('1')">1</button>
-            <button class="calc-key" onclick="calcAppend('2')">2</button>
-            <button class="calc-key" onclick="calcAppend('3')">3</button>
-            <button class="calc-key op" onclick="calcAppend('+')">+</button>
-
-            <button class="calc-key" onclick="calcAppend('0')">0</button>
-            <button class="calc-key" onclick="calcAppend('00')">00</button>
-            <button class="calc-key" onclick="calcAppend('.')">.</button>
-            <button class="calc-key eq" onclick="calcEval()">=</button>
-          </div>
-        `;
-      } else {
-        const diff = changeCashGiven - changeOrderTotal;
-        const isEnough = changeCashGiven > 0 && diff >= 0;
-        return `
-          <div class="calc-mode-tabs">
-            <button class="btn btn-sm" onclick="setCalcMode('std')">🧮 ${t("calc_std")}</button>
-            <button class="btn btn-sm btn-gold" onclick="setCalcMode('change')">💵 ${t("calc_change_tab")}</button>
-          </div>
-          <div class="form-group">
-            <label class="form-label">${t("order_amount")}</label>
-            <input type="number" class="form-input" value="${changeOrderTotal}" oninput="updateChangeOrderTotal(this.value)" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">${t("cash_given")}</label>
-            <input type="number" class="form-input" value="${changeCashGiven || ""}" placeholder="0" oninput="updateChangeCashGiven(this.value)" />
-          </div>
-          <div class="banknote-grid">
-            <button class="btn btn-sm" onclick="addBanknote(200)">+200 DA</button>
-            <button class="btn btn-sm" onclick="addBanknote(500)">+500 DA</button>
-            <button class="btn btn-sm" onclick="addBanknote(1000)">+1000 DA</button>
-            <button class="btn btn-sm" onclick="addBanknote(2000)">+2000 DA</button>
-            <button class="btn btn-sm" onclick="addBanknote(5000)">+5000 DA</button>
-            <button class="btn btn-sm btn-emerald" onclick="setExactCash()">Exact</button>
-          </div>
-          <div class="calc-screen" style="margin-top:10px;">
-            <div class="calc-expr">${isEnough ? t("change_due") : t("missing_amount")}</div>
-            <div class="calc-main-val" style="color:${isEnough ? "var(--emerald)" : "#ffbe55"};">
-              ${formatDA(Math.abs(diff))}
-            </div>
-          </div>
-          <button class="btn btn-sm btn-crimson" style="width:100%;" onclick="resetChangeCalc()">${t("clear_ticket")}</button>
-        `;
-      }
-    }
-
-    function renderCalculators() {
-      const html = buildCalculatorMarkup();
-      const mainHost = document.getElementById("mainCalcHost");
-      const floatHost = document.getElementById("floatingCalcHost");
-      if (mainHost) mainHost.innerHTML = html;
-      if (floatHost) floatHost.innerHTML = html;
-    }
-
-    function setCalcMode(m) {
-      calcMode = m;
-      renderCalculators();
-    }
-
-    function calcAppend(ch) {
-      if (calcDisplay === "0" && ch !== ".") {
-        calcDisplay = ch;
-      } else {
-        calcDisplay += ch;
-      }
-      renderCalculators();
-    }
-
-    function calcClear() {
-      calcExpr = "";
-      calcDisplay = "0";
-      renderCalculators();
-    }
-
-    function calcBackspace() {
-      calcDisplay = calcDisplay.length > 1 ? calcDisplay.slice(0, -1) : "0";
-      renderCalculators();
-    }
-
-    function calcEval() {
+    async function tryLogin(key, fromForm) {
+      $("loginErr").textContent = "";
       try {
-        const sanitized = calcDisplay.replace(/%/g, "/100");
-        if (!/^[0-9+\-*/.() ]+$/.test(sanitized)) return;
-        const result = Function(`"use strict"; return (${sanitized})`)();
-        calcExpr = calcDisplay + " =";
-        calcDisplay = String(Math.round(result * 1000) / 1000);
+        const res = await fetch("/api/staff/login", { method: "POST", headers: { "X-Staff-Key": key }, cache: "no-store" });
+        if (res.status === 403) {
+          if (fromForm || key) $("loginErr").textContent = t("login_bad");
+          return false;
+        }
+        if (!res.ok) throw new Error(res.status);
       } catch (e) {
-        calcDisplay = "Erreur";
+        // Offline with a remembered key: open the app anyway, polling will reconnect.
+        if (!fromForm && key && key === localStorage.getItem(KEY_STORE)) { staffKey = key; return true; }
+        $("loginErr").textContent = t("login_net");
+        return false;
       }
-      renderCalculators();
+      staffKey = key;
+      localStorage.setItem(KEY_STORE, key);
+      return true;
     }
 
-    function updateChangeOrderTotal(val) {
-      changeOrderTotal = parseFloat(val) || 0;
-      renderCalculators();
+    function showLogin() {
+      $("app").classList.add("hidden");
+      $("login").classList.remove("hidden");
+      stopPolling();
     }
 
-    function updateChangeCashGiven(val) {
-      changeCashGiven = parseFloat(val) || 0;
-      renderCalculators();
+    function startApp() {
+      $("login").classList.add("hidden");
+      $("app").classList.remove("hidden");
+      applyLang();
+      syncSwitches();
+      refreshAudioBanner();
+      if (prefs.awake) requestWake();
+      loadMenu();
+      loadHealth();
+      startPolling();
+      const hash = location.hash.slice(1);   // manifest shortcuts: /cashier#orders, /cashier#qr
+      if (["orders", "calls", "menu", "qr"].includes(hash)) showTab(hash);
     }
 
-    function addBanknote(amt) {
-      changeCashGiven = (parseFloat(changeCashGiven) || 0) + amt;
-      renderCalculators();
-    }
-
-    function setExactCash() {
-      changeCashGiven = changeOrderTotal;
-      renderCalculators();
-    }
-
-    function resetChangeCalc() {
-      changeCashGiven = 0;
-      renderCalculators();
-    }
-
-    function toggleFloatingCalc() {
-      document.getElementById("floatingCalcDrawer").classList.toggle("open");
-      renderCalculators();
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    // Keyboard shortcuts: F2 toggles quick calculator
-    document.addEventListener("keydown", e => {
-      if (e.key === "F2") {
-        e.preventDefault();
-        toggleFloatingCalc();
-      }
+    $("loginForm").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      unlockAudio(false);
+      const k = $("keyInput").value.trim();
+      if (!k) return;
+      if (await tryLogin(k, true)) { $("keyInput").value = ""; startApp(); }
     });
 
-    // Live Clock
-    setInterval(() => {
-      document.getElementById("liveClock").textContent = new Date().toLocaleTimeString("fr-FR");
-    }, 1000);
+    function logout() {
+      if (!confirm(t("logout_q"))) return;
+      localStorage.removeItem(KEY_STORE);
+      staffKey = "";
+      maxOrderId = maxAlertId = null;
+      showLogin();
+    }
 
-    // Boot Sequence
-    (async function initCashierPOS() {
-      initTableDropdown();
-      setLanguage(currentLang);
-      renderCalculators();
-      await Promise.all([fetchMenu(), fetchOrders(false), fetchStock(), fetchAlerts()]);
+    // ------------------------------------------------------------ polling
+    function startPolling() {
+      stopPolling();
+      poll();
+      pollTimer = setInterval(poll, POLL_MS);
+      menuTimer = setInterval(() => { if (currentTab === "menu" || !document.hidden) loadMenu(); }, MENU_POLL_MS);
+    }
+    function stopPolling() { clearInterval(pollTimer); clearInterval(menuTimer); pollTimer = menuTimer = null; }
 
-      // Auto-poll live QR orders and waiter alerts every 8 seconds
-      setInterval(() => {
-        fetchOrders(true);
-        fetchAlerts();
-      }, 8000);
+    function setLive(ok) {
+      online = ok;
+      $("liveDot").classList.toggle("off", !ok);
+      $("liveText").textContent = ok ? t("live") : t("offline");
+    }
+
+    async function poll() {
+      try {
+        const [o, a] = await Promise.all([api("/api/orders"), api("/api/alerts")]);
+        setLive(true);
+        detectNew(o, a);
+        orders = o; alerts = a;
+        renderOrders(); renderCalls(); renderBadges();
+      } catch (e) {
+        setLive(false);
+      }
+    }
+
+    function detectNew(newOrders, newAlerts) {
+      const topO = newOrders.reduce((m, o) => Math.max(m, o.id), 0);
+      const topA = newAlerts.reduce((m, a) => Math.max(m, a.id), 0);
+      if (maxOrderId === null) { maxOrderId = topO; maxAlertId = topA; return; }   // first load: no alarm
+      const incomingOrders = newOrders.filter(o => o.id > maxOrderId && Number(o.table_number) > 0);
+      const incomingAlerts = newAlerts.filter(a => a.id > maxAlertId);
+      maxOrderId = Math.max(maxOrderId, topO);
+      maxAlertId = Math.max(maxAlertId, topA);
+      incomingOrders.forEach(o => freshOrders.add(o.id));
+      incomingAlerts.forEach(a => freshAlerts.add(a.id));
+      if (incomingAlerts.length) {
+        const a = incomingAlerts[0];
+        alertUser("call", t("new_call"), t("new_call_txt", { t: a.table_number }), "calls");
+      } else if (incomingOrders.length) {
+        const o = incomingOrders[0];
+        const n = splitItems(o.items).reduce((s, it) => s + it.qty, 0);
+        alertUser("order", t("new_order"), t("new_order_txt", { t: o.table_number, n, total: fmtDA(o.total_price) }), "orders");
+      }
+    }
+
+    // ------------------------------------------------------------ sound / vibration / notifications
+    function unlockAudio(fromBanner) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        if (fromBanner) chime("order", 0.5);
+      } catch (e) {}
+      setTimeout(refreshAudioBanner, 150);
+    }
+    function refreshAudioBanner() {
+      const needs = prefs.sound && (!audioCtx || audioCtx.state !== "running");
+      $("soundBanner").classList.toggle("hidden", !needs);
+    }
+    ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => unlockAudio(false), { passive: true }));
+
+    /* Luxury two-bell chime (orders) or a triple ding (waiter calls). */
+    function chime(kind, vol = 1) {
+      if (!prefs.sound || !audioCtx) return;
+      const notes = kind === "call" ? [[1318.5, 0], [1318.5, .22], [1567.98, .44]] : [[880, 0], [1174.66, .16], [1760, .32]];
+      const now = audioCtx.currentTime;
+      notes.forEach(([f, at]) => {
+        [1, 2.01].forEach((mult, i) => {
+          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = i ? "triangle" : "sine";
+          osc.frequency.value = f * mult;
+          const peak = (i ? .05 : .22) * vol;
+          g.gain.setValueAtTime(0.0001, now + at);
+          g.gain.exponentialRampToValueAtTime(peak, now + at + .015);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + at + 1.1);
+          osc.connect(g).connect(audioCtx.destination);
+          osc.start(now + at);
+          osc.stop(now + at + 1.15);
+        });
+      });
+    }
+
+    function vibrate(kind) {
+      if (!prefs.vibrate || !navigator.vibrate) return;
+      navigator.vibrate(kind === "call" ? [300, 120, 300, 120, 300] : [220, 90, 220, 90, 500]);
+    }
+
+    let alarmTarget = "orders";
+    function alertUser(kind, title, text, tab) {
+      chime(kind);
+      vibrate(kind);
+      alarmTarget = tab;
+      $("alarmIco").textContent = kind === "call" ? "🛎️" : "🔔";
+      $("alarmTitle").textContent = title;
+      $("alarmText").textContent = text;
+      $("alarmGo").textContent = t("see");
+      $("alarm").classList.remove("hidden");
+      if (document.hidden && prefs.notif && "Notification" in window && Notification.permission === "granted") {
+        const opts = { body: text, tag: `paradise-${kind}`, renotify: true, icon: "/static/icons/cashier-192.png",
+                       badge: "/static/icons/cashier-192.png", vibrate: [220, 90, 220, 90, 500], data: { tab } };
+        navigator.serviceWorker?.getRegistration("/cashier")
+          .then(reg => reg ? reg.showNotification(title, opts) : new Notification(title, opts))
+          .catch(() => {});
+      }
+    }
+    function closeAlarm() { $("alarm").classList.add("hidden"); }
+    $("alarmGo").addEventListener("click", () => { closeAlarm(); showTab(alarmTarget); });
+
+    function testAlert() { unlockAudio(false); setTimeout(() => alertUser("order", t("test_title"), t("test_txt"), currentTab), 60); }
+
+    function syncSwitches() {
+      $("swSound").classList.toggle("on", prefs.sound);
+      $("swVibrate").classList.toggle("on", prefs.vibrate);
+      $("swAwake").classList.toggle("on", prefs.awake);
+      $("swNotif").classList.toggle("on", prefs.notif && "Notification" in window && Notification.permission === "granted");
+      $("soundBtn").textContent = prefs.sound ? "🔔" : "🔕";
+    }
+    function toggleSound() { prefs.sound = !prefs.sound; savePrefs(); syncSwitches(); if (prefs.sound) unlockAudio(true); refreshAudioBanner(); }
+    function toggleVibrate() { prefs.vibrate = !prefs.vibrate; savePrefs(); syncSwitches(); vibrate("order"); }
+    async function toggleNotif() {
+      if (!("Notification" in window)) return toast(t("notif_denied"));
+      if (!prefs.notif) {
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") { toast(t("notif_denied")); return; }
+      }
+      prefs.notif = !prefs.notif; savePrefs(); syncSwitches();
+    }
+
+    // Keep the screen on while the app is open (optional).
+    async function requestWake() {
+      try { if ("wakeLock" in navigator && !document.hidden) wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {}
+    }
+    function toggleAwake() {
+      prefs.awake = !prefs.awake; savePrefs(); syncSwitches();
+      if (prefs.awake) requestWake(); else { try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null; }
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && staffKey && pollTimer) { poll(); if (prefs.awake) requestWake(); }
+    });
+
+    // ------------------------------------------------------------ tabs
+    function showTab(name) {
+      currentTab = name;
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${name}`));
+      document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+      if (name === "menu") loadMenu();
+      if (name === "qr") loadHealth();
+      window.scrollTo({ top: 0 });
+    }
+
+    function renderAll() { renderOrderFilters(); renderOrders(); renderCalls(); renderMenuFilters(); renderMenu(); renderBadges(); renderHealth(); }
+
+    function renderBadges() {
+      const pend = orders.filter(o => o.status === "pending").length;
+      const setB = (id, n) => { const b = $(id); b.textContent = n > 99 ? "99+" : n; b.classList.toggle("hidden", !n); };
+      setB("badgeOrders", pend);
+      setB("badgeCalls", alerts.length);
+      setB("badgeMenu", menu.filter(m => !isAvail(m)).length);
+      document.title = (pend + alerts.length ? `(${pend + alerts.length}) ` : "") + "Paradise · Caisse";
+    }
+
+    // ------------------------------------------------------------ orders
+    const ORDER_FILTERS = ["active", "pending", "preparing", "ready", "paid", "all"];
+    function filterOrders(f) {
+      if (f === "active") return orders.filter(o => ["pending", "preparing", "ready"].includes(o.status));
+      if (f === "paid") return orders.filter(o => o.status === "paid" && String(o.created_at).startsWith(today()));
+      if (f === "all") return orders.slice(0, 60);
+      return orders.filter(o => o.status === f);
+    }
+    function renderOrderFilters() {
+      $("orderFilters").innerHTML = ORDER_FILTERS.map(f => {
+        const n = filterOrders(f).length;
+        return `<button class="pill ${f === orderFilter ? "on" : ""}" onclick="setOrderFilter('${f}')">${esc(t("f_" + f))}${f !== "all" && n ? ` · ${n}` : ""}</button>`;
+      }).join("");
+    }
+    function setOrderFilter(f) { orderFilter = f; renderOrderFilters(); renderOrders(); }
+
+    function renderOrders() {
+      renderOrderFilters();
+      let list = filterOrders(orderFilter);
+      if (orderFilter === "active") {
+        const rank = { pending: 0, preparing: 1, ready: 2 };
+        list = list.slice().sort((a, b) => (rank[a.status] - rank[b.status]) || (a.id - b.id));
+      }
+      $("ordersCount").textContent = list.length ? `${list.length}` : "";
+      if (!list.length) {
+        $("ordersList").innerHTML = `<div class="empty"><span class="big">🍽️</span>${esc(t("no_orders"))}</div>`;
+        return;
+      }
+      $("ordersList").innerHTML = list.map(orderCard).join("");
+    }
+
+    function orderCard(o) {
+      const st = pendingStatus.get(o.id) || o.status;
+      const tableN = Number(o.table_number);
+      const tableBox = tableN > 0
+        ? `<div class="o-table"><div><small>${esc(t("table"))}</small>${String(tableN).padStart(2, "0")}</div></div>`
+        : `<div class="o-table counter">${esc(t("counter"))}</div>`;
+      const items = splitItems(o.items).map(it => `<li><span class="q">${it.qty}×</span><span>${esc(it.name)}${it.options.length ? `<span class="opt">${esc(it.options.join(" · "))}</span>` : ""}</span></li>`).join("");
+      const note = o.notes ? `<div class="o-note">✎ ${esc(o.notes)}</div>` : "";
+      const actions = (st === "cancelled") ? "" : `
+        <div class="o-actions">
+          ${[["preparing", "🔥"], ["ready", "✅"], ["paid", "💰"]].map(([s, ic]) => `
+            <button class="btn st-${s} ${st === s ? "cur" : ""}" ${st === s ? "disabled" : ""} onclick="setStatus(${o.id}, '${s}')"><i>${ic}</i>${esc(t("a_" + s))}</button>`).join("")}
+        </div>
+        ${st !== "paid" ? `<div class="o-more"><button class="link-btn" onclick="cancelOrder(${o.id})">✕ ${esc(t("a_cancel"))}</button></div>` : ""}`;
+      return `<article class="order s-${st} ${freshOrders.has(o.id) ? "fresh" : ""}" id="order-${o.id}">
+        <div class="o-head">
+          ${tableBox}
+          <div class="o-meta"><b>${esc(t("order_n", { id: o.id }))}</b><span>${esc(hhmm(o.created_at))}</span><br><span class="status-tag t-${st}">${esc(t("st_" + st))}</span></div>
+          <div class="o-total">${esc(fmtDA(o.total_price))}</div>
+        </div>
+        <ul class="o-items">${items}</ul>
+        ${note}
+        ${actions}
+      </article>`;
+    }
+
+    async function setStatus(id, status) {
+      freshOrders.delete(id);
+      pendingStatus.set(id, status);
+      vibrateTap();
+      renderOrders(); renderBadges();
+      try {
+        await api(`/api/orders/${id}/status`, { method: "POST", body: { status } });
+        const o = orders.find(x => x.id === id);
+        if (o) o.status = status;
+        toast(t("status_set", { id, st: t("st_" + status) }));
+      } catch (e) {
+        toast(t("err"));
+      } finally {
+        pendingStatus.delete(id);
+        renderOrders(); renderBadges();
+      }
+    }
+    function cancelOrder(id) { if (confirm(t("a_cancel_q", { id }))) setStatus(id, "cancelled"); }
+    function vibrateTap() { if (prefs.vibrate && navigator.vibrate) navigator.vibrate(18); }
+
+    // ------------------------------------------------------------ waiter calls
+    function renderCalls() {
+      $("callsCount").textContent = alerts.length ? `${alerts.length}` : "";
+      if (!alerts.length) {
+        $("callsList").innerHTML = `<div class="empty"><span class="big">🛎️</span>${esc(t("no_calls"))}</div>`;
+        return;
+      }
+      $("callsList").innerHTML = alerts.map(a => `
+        <div class="call ${freshAlerts.has(a.id) ? "fresh" : ""}">
+          <div class="bell">🛎️</div>
+          <div class="info"><b>${esc(t("table"))} ${String(a.table_number).padStart(2, "0")}</b><span>${esc(t("call_msg"))} · ${esc(hhmm(a.created_at))}</span></div>
+          <button class="btn gold" onclick="resolveCall(${a.id})">✓ ${esc(t("call_done"))}</button>
+        </div>`).join("");
+    }
+    async function resolveCall(id) {
+      vibrateTap();
+      const before = alerts;
+      alerts = alerts.filter(a => a.id !== id);
+      renderCalls(); renderBadges();
+      try { await api(`/api/alerts/${id}/resolve`, { method: "POST" }); toast(t("call_resolved")); }
+      catch (e) { alerts = before; renderCalls(); renderBadges(); toast(t("err")); }
+    }
+
+    // ------------------------------------------------------------ menu & stock
+    const isAvail = m => m.available !== 0 && m.available !== false;
+    async function loadMenu() {
+      try {
+        const [m, s] = await Promise.all([api("/api/menu"), api("/api/stock")]);
+        menu = m; stock = s;
+        renderMenu(); renderBadges();
+      } catch (e) {}
+    }
+    function setMenuMode(mode) {
+      menuMode = mode; menuFilter = "all";
+      $("segDishes").classList.toggle("on", mode === "dishes");
+      $("segStock").classList.toggle("on", mode === "stock");
+      renderMenuFilters(); renderMenu();
+    }
+    function renderMenuFilters() {
+      const opts = menuMode === "dishes" ? [["all", "m_all"], ["out", "m_out"], ["avail", "m_avail"]] : [["all", "m_all"], ["low", "low"]];
+      $("menuFilters").innerHTML = opts.map(([f, k]) => {
+        const n = menuMode === "dishes"
+          ? (f === "out" ? menu.filter(m => !isAvail(m)).length : f === "avail" ? menu.filter(isAvail).length : menu.length)
+          : (f === "low" ? stock.filter(s => Number(s.quantity) <= Number(s.min_threshold)).length : stock.length);
+        return `<button class="pill ${menuFilter === f ? "on" : ""}" onclick="menuFilter='${f}';renderMenuFilters();renderMenu()">${esc(t(k))} · ${n}</button>`;
+      }).join("");
+    }
+    function renderMenu() {
+      renderMenuFilters();
+      const q = ($("menuSearch").value || "").trim().toLowerCase();
+      const match = s => !q || String(s).toLowerCase().includes(q);
+      if (menuMode === "dishes") {
+        let list = menu.filter(m => match(m.name) || match(m.category));
+        if (menuFilter === "out") list = list.filter(m => !isAvail(m));
+        if (menuFilter === "avail") list = list.filter(isAvail);
+        $("menuCount").textContent = `${menu.filter(isAvail).length}/${menu.length}`;
+        if (!list.length) { $("menuList").innerHTML = `<div class="empty">${esc(t("no_results"))}</div>`; return; }
+        let html = "", cat = null;
+        list.forEach(m => {
+          if (m.category !== cat) { cat = m.category; html += `<div class="cat-title">${esc(cat)}</div>`; }
+          const ok = isAvail(m);
+          html += `<div class="dish ${ok ? "" : "out"}">
+              <div class="d-info"><b>${esc(m.name)}</b><span>${esc(m.price)}</span></div>
+              <button class="avail-btn ${ok ? "" : "out"}" onclick="setAvailability(${m.id}, ${ok ? 0 : 1})">${esc(ok ? t("avail") : t("sold_out"))}</button>
+            </div>`;
+        });
+        $("menuList").innerHTML = html;
+      } else {
+        let list = stock.filter(s => match(s.name) || match(s.category));
+        if (menuFilter === "low") list = list.filter(s => Number(s.quantity) <= Number(s.min_threshold));
+        $("menuCount").textContent = `${stock.length}`;
+        if (!list.length) { $("menuList").innerHTML = `<div class="empty">${esc(t("no_results"))}</div>`; return; }
+        $("menuList").innerHTML = list.map(s => {
+          const low = Number(s.quantity) <= Number(s.min_threshold);
+          return `<div class="stock-row ${low ? "low" : ""}">
+            <div class="d-info"><b>${esc(s.name)}</b><span>${esc(s.category)}${low ? ` · <span class="warn">${esc(t("low"))}</span>` : ""}</span></div>
+            <button class="step" onclick="adjustStock(${s.id}, -1)" aria-label="-1">−</button>
+            <div class="qty">${esc(+Number(s.quantity).toFixed(2))}<small>${esc(s.unit)}</small></div>
+            <button class="step" onclick="adjustStock(${s.id}, 1)" aria-label="+1">+</button>
+          </div>`;
+        }).join("");
+      }
+    }
+    async function setAvailability(id, available) {
+      vibrateTap();
+      const item = menu.find(m => m.id === id);
+      if (!item) return;
+      const before = item.available;
+      item.available = available;   // optimistic
+      renderMenu(); renderBadges();
+      try {
+        // Only the `available` flag is sent: names, prices and descriptions stay untouched.
+        await api(`/api/menu/${id}`, { method: "PUT", body: { available } });
+        toast(t(available ? "now_avail" : "now_out", { name: item.name }));
+      } catch (e) {
+        item.available = before; renderMenu(); renderBadges(); toast(t("err"));
+      }
+    }
+    async function adjustStock(id, delta) {
+      vibrateTap();
+      try {
+        const updated = await api(`/api/stock/${id}/adjust`, { method: "POST", body: { delta } });
+        stock = stock.map(s => s.id === id ? updated : s);
+        renderMenu();
+      } catch (e) { toast(t("err")); }
+    }
+
+    // ------------------------------------------------------------ QR tab
+    let health = null;
+    async function loadHealth() {
+      try { health = await api("/api/health/qr"); renderHealth(); } catch (e) {}
+    }
+    function renderHealth() {
+      if (!health) return;
+      const src = t("qr_src_" + health.secret_source);
+      $("qrHealth").innerHTML = `
+        <dt>${esc(t("qr_src"))}</dt><dd class="${health.secret_source === "env" ? "" : "warn"}">${esc(src)}</dd>
+        <dt>${esc(t("qr_fp"))}</dt><dd><code>${esc(health.secret_fingerprint)}</code></dd>
+        <dt>${esc(t("qr_rot"))}</dt><dd>${esc(health.rotated_tables || t("none"))}</dd>`;
+    }
+    // ------------------------------------------------------------ PWA
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/cashier/sw.js", { scope: "/cashier" }).catch(() => {});
+    }
+    window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; $("installBtn").classList.remove("hidden"); });
+    window.addEventListener("appinstalled", () => $("installBtn").classList.add("hidden"));
+    async function installApp() {
+      if (!installEvt) return;
+      installEvt.prompt();
+      await installEvt.userChoice.catch(() => {});
+      installEvt = null;
+      $("installBtn").classList.add("hidden");
+    }
+
+    // ------------------------------------------------------------ boot
+    (async function boot() {
+      if (window.ParadiseBrand) ParadiseBrand.mount();
+      applyLang();
+      // Login also refreshes the staff cookie used by the /cashier/qr-sheet downloads.
+      const urlKey = keyFromUrl();
+      const stored = staffKey;
+      if (urlKey && await tryLogin(urlKey, false)) return startApp();
+      if (stored && stored !== urlKey && await tryLogin(stored, false)) return startApp();
+      if (stored && $("loginErr").textContent === t("login_bad")) localStorage.removeItem(KEY_STORE);   // key changed on the server
+      staffKey = "";
+      showLogin();
     })();
   </script>
 </body>

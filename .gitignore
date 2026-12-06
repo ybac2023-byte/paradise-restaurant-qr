@@ -3,6 +3,7 @@ __pycache__/
 *.db
 *.png
 !paradise_icon.png
+!static/icons/*.png
 .env
 
 # Secrets & signed table links — the GitHub repo is public, never commit these.

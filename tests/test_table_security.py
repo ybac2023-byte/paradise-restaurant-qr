@@ -9,8 +9,10 @@ table_secrets.json are never touched.
     python3 tests/test_table_security.py
 """
 
+import http.client
 import json
 import os
+import re
 import shutil
 import socket
 import sqlite3
@@ -176,6 +178,76 @@ class TableSecurityTest(unittest.TestCase):
         info = json.loads(body)
         self.assertEqual(info["secret_fingerprint"], self.ts.secret_fingerprint())
         self.assertNotIn(self.ts._secret().decode(), body)
+
+    # ------------------------------------------------------------------ cashier phone app & QR sheet
+    def raw(self, path, headers=None):
+        """GET without following redirects: (status, headers, body bytes)."""
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=15)
+        c.request("GET", path, headers=headers or {})
+        r = c.getresponse()
+        out = (r.status, {k.lower(): v for k, v in r.getheaders()}, r.read())
+        c.close()
+        return out
+
+    def test_qr_sheet_requires_staff(self):
+        for path in ("/cashier/qr-sheet", "/cashier/qr-sheet.pdf", "/cashier/qr-sheet.html"):
+            code, _, body = self.raw(path)
+            self.assertEqual(code, 401, path)
+            self.assertNotIn(b"/table/", body)
+            code, _, body = self.raw(path + "?key=wrong")
+            self.assertEqual(code, 403, path)
+            self.assertNotIn(self.ts.staff_key().encode(), body)
+
+    def test_qr_sheet_has_32_tables_plus_cashier(self):
+        key = self.ts.staff_key()
+        code, _, body = self.raw("/cashier/qr-sheet", {"X-Staff-Key": key})
+        self.assertEqual(code, 200)
+        page = body.decode()
+        self.assertEqual(len(re.findall(r'<figure class="card', page)), 33)
+        for n in range(1, 33):
+            self.assertIn(f"/table/{n}/{self.token(n)}", page)
+        self.assertIn("ACCÈS CAISSIER", page)
+        self.assertIn(f"https://paradise-restaurant-qr.onrender.com/cashier?key={key}", page)
+        self.assertIn("Download / Print All QR Codes (Tables 1-32 + Cashier)", page)
+
+        code, headers, pdf = self.raw("/cashier/qr-sheet.pdf", {"X-Staff-Key": key})
+        self.assertEqual(code, 200)
+        self.assertEqual(headers["content-type"], "application/pdf")
+        self.assertTrue(pdf.startswith(b"%PDF"))
+        self.assertEqual(len(re.findall(rb"/Type\s*/Page\b", pdf)), 9)  # 33 cards, 4 per A4 page
+
+    def test_key_link_logs_in_with_cookie_and_drops_the_key(self):
+        key = self.ts.staff_key()
+        code, headers, _ = self.raw(f"/cashier/qr-sheet?key={key}")
+        self.assertEqual(code, 303)
+        self.assertEqual(headers["location"], "/cashier/qr-sheet")
+        cookie = headers["set-cookie"].split(";")[0]
+        self.assertNotIn(key, cookie)
+        self.assertEqual(self.raw("/cashier/qr-sheet.pdf", {"Cookie": cookie})[0], 200)
+        self.assertEqual(self.raw("/cashier/qr-sheet.pdf", {"Cookie": "paradise_staff=forged"})[0], 401)
+
+        code, headers, body = self.raw(f"/cashier?key={key}")
+        self.assertEqual(code, 200)
+        self.assertIn("paradise_staff=", headers.get("set-cookie", ""))
+        self.assertIn(b'rel="manifest"', body)
+        self.assertNotIn("set-cookie", self.raw("/cashier?key=wrong")[1])
+
+    def test_staff_login_endpoint(self):
+        self.assertEqual(self.req("POST", "/api/staff/login")[0], 403)
+        self.assertEqual(self.req("POST", "/api/staff/login", headers={"X-Staff-Key": "nope"})[0], 403)
+        self.assertEqual(self.req("POST", "/api/staff/login", headers={"X-Staff-Key": self.ts.staff_key()})[0], 200)
+
+    def test_phone_app_assets(self):
+        code, body = self.req("GET", "/static/manifest.json")
+        self.assertEqual(code, 200)
+        manifest = json.loads(body)
+        self.assertEqual(manifest["start_url"], "/cashier")
+        for icon in manifest["icons"]:
+            self.assertEqual(self.raw(icon["src"])[0], 200, icon["src"])
+        code, headers, _ = self.raw("/cashier/sw.js")
+        self.assertEqual(code, 200)
+        self.assertIn("javascript", headers["content-type"])
+        self.assertEqual(self.req("GET", "/cashier/desktop")[0], 200)
 
     # ------------------------------------------------------------------ menu untouched
     def test_menu_is_untouched(self):

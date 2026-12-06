@@ -1,11 +1,13 @@
+import hashlib
+import hmac
 import json
 import os
 import sqlite3
 from datetime import datetime, timedelta
 from typing import Optional
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -277,9 +279,141 @@ def serve_table_without_token(table_number: str):
     return _locked_page()
 
 
+# ---------- Cashier (phone app, desktop web POS, QR sheet) ----------
+
+STAFF_COOKIE = "paradise_staff"
+STAFF_COOKIE_MAX_AGE = 180 * 24 * 3600
+
+
+def _staff_session_value() -> str:
+    # Derived from the staff key: changing PARADISE_STAFF_KEY logs every phone out.
+    return hmac.new(ts.staff_key().encode("utf-8"), b"paradise-staff-session", hashlib.sha256).hexdigest()
+
+
+def _has_staff_cookie(request: Request) -> bool:
+    got = request.cookies.get(STAFF_COOKIE) or ""
+    return bool(got) and hmac.compare_digest(got.encode("utf-8"), _staff_session_value().encode("utf-8"))
+
+
+def _is_staff(request: Request, key: Optional[str] = None) -> bool:
+    return (ts.verify_staff(key) or ts.verify_staff(request.headers.get("x-staff-key"))
+            or _has_staff_cookie(request))
+
+
+def _set_staff_cookie(request: Request, response: Response) -> None:
+    secure = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
+    response.set_cookie(STAFF_COOKIE, _staff_session_value(), max_age=STAFF_COOKIE_MAX_AGE,
+                        httponly=True, samesite="lax", secure=secure, path="/")
+
+
 @app.get("/cashier")
-def serve_cashier():
-    return FileResponse(os.path.join(STATIC_DIR, "cashier.html"))
+def serve_cashier(request: Request, key: Optional[str] = None):
+    # Phone-first cashier app. /cashier?key=<PARADISE_STAFF_KEY> (the "ACCÈS CAISSIER" QR card)
+    # logs the phone in: the page keeps the key in localStorage and strips it from the URL.
+    resp = HTMLResponse(_read_static("cashier.html"), headers=PRIVATE_PAGE_HEADERS)
+    if key and ts.verify_staff(key):
+        _set_staff_cookie(request, resp)
+    return resp
+
+
+@app.get("/cashier/desktop")
+def serve_cashier_desktop():
+    # The full desktop web POS (counter orders, menu editor, sales, calculator).
+    return HTMLResponse(_read_static("cashier_desktop.html"), headers=PRIVATE_PAGE_HEADERS)
+
+
+@app.get("/cashier/sw.js")
+def serve_cashier_sw():
+    # Served from /cashier/ so its scope covers the installed phone app.
+    return FileResponse(os.path.join(STATIC_DIR, "cashier-sw.js"), media_type="application/javascript",
+                        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/cashier"})
+
+
+@app.get("/cashier/icon.png")
+def serve_cashier_icon():
+    return FileResponse(os.path.join(BASE_DIR, "paradise_icon.png"), media_type="image/png")
+
+
+def _qr_sheet_login_page(invalid: bool) -> HTMLResponse:
+    page = f"""<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" /><title>Paradise — Accès personnel</title>
+<style>
+  body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0e1513; color: #f4f1ea;
+         font-family: system-ui, sans-serif; padding: 20px; box-sizing: border-box; }}
+  form {{ width: 100%; max-width: 380px; background: #182420; border: 1px solid rgba(212,176,106,.4);
+         border-radius: 20px; padding: 26px; text-align: center; }}
+  h1 {{ margin: 0 0 6px; color: #d4b06a; font: 700 20px Georgia, serif; letter-spacing: .14em; }}
+  p {{ margin: 0 0 18px; color: rgba(244,241,234,.7); font-size: 14px; }}
+  input, button {{ width: 100%; min-height: 54px; border-radius: 14px; font-size: 16px; box-sizing: border-box; }}
+  input {{ background: #0e1513; color: #f4f1ea; border: 1px solid rgba(212,176,106,.45); padding: 0 14px; }}
+  button {{ margin-top: 12px; border: 0; font-weight: 800; color: #0e1513;
+           background: linear-gradient(135deg, #f6e7bb, #d4b06a 45%, #b8924a); }}
+  .err {{ color: #f0a08a; }}
+</style></head><body>
+<form method="get" action="/cashier/qr-sheet">
+  <h1>PARADISE · QR</h1>
+  <p class="{'err' if invalid else ''}">{'Clé personnel invalide.' if invalid else 'Entrez la clé du personnel (PARADISE_STAFF_KEY).'}</p>
+  <input name="key" type="password" autocomplete="current-password" placeholder="Clé personnel" required autofocus />
+  <button type="submit">Ouvrir</button>
+</form></body></html>"""
+    return HTMLResponse(page, status_code=403 if invalid else 401, headers=PRIVATE_PAGE_HEADERS)
+
+
+def _qr_sheet_guard(request: Request, key: Optional[str]):
+    """None when the caller is staff, else the login page to return."""
+    if _is_staff(request, key):
+        return None
+    return _qr_sheet_login_page(invalid=bool(key))
+
+
+@app.get("/cashier/qr-sheet")
+def qr_sheet_page(request: Request, key: Optional[str] = None):
+    """One printable page with all 33 cards: Tables 01-32 (signed) + card 33 « ACCÈS CAISSIER »."""
+    denied = _qr_sheet_guard(request, key)
+    if denied:
+        return denied
+    if key:
+        # Remember this browser, then drop the key from the address bar / history.
+        resp = RedirectResponse("/cashier/qr-sheet", status_code=303, headers=PRIVATE_PAGE_HEADERS)
+        _set_staff_cookie(request, resp)
+        return resp
+    import qr_sheet
+    page = qr_sheet.build_html(pdf_href="/cashier/qr-sheet.pdf", html_href="/cashier/qr-sheet.html")
+    return HTMLResponse(page, headers=PRIVATE_PAGE_HEADERS)
+
+
+@app.get("/cashier/qr-sheet.pdf")
+def qr_sheet_pdf(request: Request, key: Optional[str] = None):
+    denied = _qr_sheet_guard(request, key)
+    if denied:
+        return denied
+    import qr_sheet
+    return Response(qr_sheet.build_pdf(), media_type="application/pdf", headers={
+        **PRIVATE_PAGE_HEADERS,
+        "Content-Disposition": 'attachment; filename="paradise_qr_codes.pdf"',
+    })
+
+
+@app.get("/cashier/qr-sheet.html")
+def qr_sheet_html_file(request: Request, key: Optional[str] = None):
+    denied = _qr_sheet_guard(request, key)
+    if denied:
+        return denied
+    import qr_sheet
+    return HTMLResponse(qr_sheet.build_html(), headers={
+        **PRIVATE_PAGE_HEADERS,
+        "Content-Disposition": 'attachment; filename="paradise_qr_codes.html"',
+    })
+
+
+@app.post("/api/staff/login")
+def staff_login(request: Request, x_staff_key: Optional[str] = Header(default=None)):
+    """Checks the staff key and remembers this phone (cookie for the QR sheet downloads)."""
+    _require_staff(x_staff_key)
+    resp = Response(json.dumps({"status": "ok"}), media_type="application/json")
+    _set_staff_cookie(request, resp)
+    return resp
 
 
 # ---------- Menu Endpoints ----------

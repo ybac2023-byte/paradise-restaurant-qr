@@ -3223,10 +3223,10 @@ class ParadisePOSMainWindow(QMainWindow):
             try:
                 res = self.store.regenerate_table(n)
                 gq.save_card(n, base_url)
-                if all(os.path.exists(gq.card_path(t)) for t in range(ts.TABLE_MIN, ts.TABLE_MAX + 1)):
-                    all_t = list(range(ts.TABLE_MIN, ts.TABLE_MAX + 1))
-                    gq.build_pdf(all_t)
-                    gq.build_html(all_t, base_url)
+                # Rebuild the single sheet: tables 1-32 + card 33 « ACCÈS CAISSIER ».
+                all_t = list(range(ts.TABLE_MIN, ts.TABLE_MAX + 1))
+                gq.build_pdf(all_t, base_url, self.store.staff_key)
+                gq.build_html(all_t, base_url, self.store.staff_key)
             except Exception as e:
                 status.setText(self.tr_text("regen_fail").replace("{err}", str(e)))
                 return

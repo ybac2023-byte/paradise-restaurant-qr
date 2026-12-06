@@ -1,21 +1,28 @@
 #!/usr/bin/env python3
 """
-Generate the 32 signed table QR cards for Paradise Restaurant Tlemcen.
+Generate the signed QR cards for Paradise Restaurant Tlemcen: Table 01 … Table 32
+plus card 33 « ACCÈS CAISSIER ».
 
-Each card encodes its table's unique signed URL:
+Table cards encode each table's unique signed URL:
     https://paradise-restaurant-qr.onrender.com/table/<N>/<token>
+Card 33 logs a phone into the cashier app:
+    https://paradise-restaurant-qr.onrender.com/cashier?key=<PARADISE_STAFF_KEY>
 
-Outputs (all gitignored: they contain the live table tokens and the repo is public):
-    qr_codes/table_01.png … table_32.png   105 × 148.5 mm cards at 300 dpi
-    paradise_qr_codes.pdf                  A4, 4 cards per page, with cut guides
-    paradise_qr_codes.html                 printable sheet linking the PNGs
+Outputs (all gitignored: they contain the live table tokens and the staff key; the repo is public):
+    paradise_qr_codes.pdf                  ONE file: 33 cards, A4, 4 per page, cut guides
+    paradise_qr_codes.html                 ONE self-contained printable page with the same 33 cards
+    qr_codes/table_01.png … table_32.png   105 × 148.5 mm table cards at 300 dpi (needs PySide6)
+
+The PDF and HTML come from qr_sheet.py, the same code the server uses for the protected
+/cashier/qr-sheet page, so they need only qrcode + reportlab (no PySide6).
 
 The tokens come from table_secrets.json (or PARADISE_QR_SECRET), so run this on the
-machine whose secret matches the server's PARADISE_QR_SECRET.
+machine whose secret matches the server's PARADISE_QR_SECRET (and pass --staff-key, or set
+PARADISE_STAFF_KEY, when the server's staff key differs from the local one).
 
 Usage:
-    python3 generate_qr_codes.py                    # all 32 tables
-    python3 generate_qr_codes.py --tables 3         # just table 3 (e.g. after a regeneration)
+    python3 generate_qr_codes.py                    # 33-card PDF + HTML (+ PNG cards if PySide6)
+    python3 generate_qr_codes.py --tables 3         # re-render table 3's PNG, rebuild the sheet
     python3 generate_qr_codes.py --base-url http://192.168.1.20:8000
 """
 
@@ -27,14 +34,20 @@ import os
 import sys
 
 import qrcode
-from PySide6.QtCore import QMarginsF, QPointF, QRectF, Qt
-from PySide6.QtGui import (
-    QBrush, QColor, QFont, QFontDatabase, QGuiApplication, QImage, QLinearGradient, QPageLayout,
-    QPageSize, QPainter, QPainterPath, QPdfWriter, QPen, QRadialGradient,
-)
-from PySide6.QtSvg import QSvgRenderer
 
+import qr_sheet
 import table_security as ts
+
+try:  # PySide6 renders the 300 dpi PNG cards (POS preview / single-card print) only.
+    from PySide6.QtCore import QPointF, QRectF, Qt
+    from PySide6.QtGui import (
+        QBrush, QColor, QFont, QFontDatabase, QGuiApplication, QImage, QLinearGradient,
+        QPainter, QPainterPath, QPen, QRadialGradient,
+    )
+    from PySide6.QtSvg import QSvgRenderer
+    HAVE_QT = True
+except ImportError:
+    HAVE_QT = False
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(BASE_DIR, "qr_codes")
@@ -50,7 +63,9 @@ GOLD, GOLD_2, CREAM, BRONZE = "#d4b06a", "#ebd094", "#f4f1ea", "#4a3410"
 _fonts: dict[str, str] = {}
 
 
-def ensure_app() -> QGuiApplication:
+def ensure_app():
+    if not HAVE_QT:
+        raise RuntimeError("PySide6 est requis pour les cartes PNG (pip install PySide6)")
     app = QGuiApplication.instance()
     if app is None:
         # Standalone run (no POS window): render without a display.
@@ -224,77 +239,27 @@ def save_card(table: int, base_url: str | None = None) -> str:
     return path
 
 
-def build_pdf(tables: list[int]) -> None:
-    ensure_app()
-    writer = QPdfWriter(PDF_PATH)
-    writer.setResolution(300)
-    writer.setPageLayout(QPageLayout(QPageSize(QPageSize.PageSizeId.A4), QPageLayout.Orientation.Portrait, QMarginsF(0, 0, 0, 0)))
-    writer.setTitle("Paradise Restaurant Tlemcen — QR codes des tables")
-    writer.setCreator("generate_qr_codes.py")
-    p = QPainter(writer)
-    page_w, page_h = 2480, 3508
-    qw, qh = page_w / 2, page_h / 2
-    scale = 0.93  # keep a printer-safe margin inside each A4 quarter
-    for i, table in enumerate(tables):
-        if i and i % 4 == 0:
-            writer.newPage()
-        slot = i % 4
-        x0, y0 = (slot % 2) * qw, (slot // 2) * qh
-        img = QImage(card_path(table))
-        w, h = qw * scale, qh * scale
-        p.drawImage(QRectF(x0 + (qw - w) / 2, y0 + (qh - h) / 2, w, h), img)
-        if slot == 3 or i == len(tables) - 1:
-            pen = QPen(QColor(150, 150, 150), 2, Qt.PenStyle.DashLine)
-            p.setPen(pen)
-            p.drawLine(QPointF(qw, 0), QPointF(qw, page_h))
-            p.drawLine(QPointF(0, qh), QPointF(page_w, qh))
-    p.end()
+def build_pdf(tables: list[int] | None = None, base_url: str | None = None, staff_key: str | None = None) -> str:
+    """ONE PDF with every table card + card 33 « ACCÈS CAISSIER » (A4, 4 cards per page)."""
+    with open(PDF_PATH, "wb") as f:
+        f.write(qr_sheet.build_pdf(base_url, staff_key, tables=tables))
+    _private(PDF_PATH)
+    return PDF_PATH
 
 
-def build_html(tables: list[int], base_url: str | None) -> None:
-    cards = "\n".join(
-        f'''    <figure class="card">
-      <img src="qr_codes/table_{t:02d}.png" alt="Table {t:02d}" />
-      <figcaption>Table {t:02d} · <code>{html.escape(ts.table_url(t, base_url))}</code></figcaption>
-    </figure>''' for t in tables)
-    doc = f"""<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="robots" content="noindex" />
-  <title>Paradise — QR codes des tables (CONFIDENTIEL)</title>
-  <style>
-    @page {{ size: A4; margin: 6mm; }}
-    body {{ margin: 0; background: #0e1513; color: #f4f1ea; font-family: system-ui, sans-serif; }}
-    header {{ padding: 18px 24px; border-bottom: 1px solid rgba(212,176,106,.35); }}
-    header h1 {{ margin: 0; color: #d4b06a; font: 700 20px Georgia, serif; letter-spacing: .12em; }}
-    header p {{ margin: 6px 0 0; font-size: 13px; color: rgba(244,241,234,.7); }}
-    .grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 6mm; padding: 6mm; }}
-    .card {{ margin: 0; break-inside: avoid; text-align: center; }}
-    .card img {{ width: 100%; max-width: 98mm; height: auto; display: block; margin: 0 auto; border-radius: 4mm; }}
-    figcaption {{ margin-top: 4px; font-size: 10px; color: rgba(244,241,234,.6); word-break: break-all; }}
-    @media print {{
-      body {{ background: #fff; color: #000; }}
-      header {{ display: none; }}
-      figcaption {{ display: none; }}
-      .grid {{ padding: 0; gap: 4mm; }}
-      .card:nth-child(4n) {{ break-after: page; }}
-    }}
-  </style>
-</head>
-<body>
-  <header>
-    <h1>PARADISE · QR CODES DES TABLES</h1>
-    <p>Confidentiel : chaque QR contient le lien signé de sa table. Ne pas publier. Impression : A4, 4 cartes par page.</p>
-  </header>
-  <main class="grid">
-{cards}
-  </main>
-</body>
-</html>
-"""
+def build_html(tables: list[int] | None = None, base_url: str | None = None, staff_key: str | None = None) -> str:
+    """ONE self-contained printable HTML page with the same cards (vector QR codes)."""
     with open(HTML_PATH, "w", encoding="utf-8") as f:
-        f.write(doc)
+        f.write(qr_sheet.build_html(base_url, staff_key, tables=tables))
+    _private(HTML_PATH)
+    return HTML_PATH
+
+
+def _private(path: str) -> None:
+    try:
+        os.chmod(path, 0o600)  # holds live table tokens and the staff key
+    except OSError:
+        pass
 
 
 def parse_tables(spec: str | None) -> list[int]:
@@ -315,21 +280,28 @@ def parse_tables(spec: str | None) -> list[int]:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Génère les cartes QR signées des 32 tables Paradise.")
+    ap = argparse.ArgumentParser(description="Génère les 33 cartes QR Paradise (tables 1-32 + accès caissier).")
     ap.add_argument("--base-url", default=None, help=f"URL publique (défaut : {ts.PUBLIC_BASE_URL})")
-    ap.add_argument("--tables", default=None, help="ex. 3 ou 1-8,12 (défaut : 1-32)")
+    ap.add_argument("--tables", default=None, help="cartes PNG à re-rendre, ex. 3 ou 1-8,12 (défaut : 1-32)")
+    ap.add_argument("--staff-key", default=None, help="clé du personnel du serveur (défaut : PARADISE_STAFF_KEY / table_secrets.json)")
+    ap.add_argument("--no-png", action="store_true", help="ne pas rendre les cartes PNG individuelles")
     args = ap.parse_args()
 
-    ensure_app()
     tables = parse_tables(args.tables)
-    for t in tables:
-        print("card", os.path.relpath(save_card(t, args.base_url), BASE_DIR))
+    if args.no_png:
+        pass
+    elif HAVE_QT:
+        ensure_app()
+        for t in tables:
+            print("card", os.path.relpath(save_card(t, args.base_url), BASE_DIR))
+    else:
+        print("PySide6 absent : cartes PNG ignorées (le PDF et le HTML sont complets).")
     all_tables = list(range(ts.TABLE_MIN, ts.TABLE_MAX + 1))
-    if all(os.path.exists(card_path(t)) for t in all_tables):
-        build_pdf(all_tables)
-        build_html(all_tables, args.base_url)
-        print("pdf ", os.path.relpath(PDF_PATH, BASE_DIR))
-        print("html", os.path.relpath(HTML_PATH, BASE_DIR))
+    print("pdf ", os.path.relpath(build_pdf(all_tables, args.base_url, args.staff_key), BASE_DIR),
+          f"({len(all_tables)} tables + carte caissier)")
+    print("html", os.path.relpath(build_html(all_tables, args.base_url, args.staff_key), BASE_DIR))
+    if ts.secret_source() == "generated":
+        print("ATTENTION : secret QR généré à l'instant : ces QR ne correspondront pas au serveur.")
 
 
 if __name__ == "__main__":
