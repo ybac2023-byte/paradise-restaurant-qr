@@ -170,6 +170,13 @@ class TableSecurityTest(unittest.TestCase):
         self.assertEqual(self.req("GET", res["path"])[0], 200)
         self.assertEqual(self.req("GET", f"/table/8/{self.token(8)}")[0], 200)  # other tables unaffected
 
+    def test_health_fingerprint_matches_local_secret(self):
+        code, body = self.req("GET", "/api/health/qr")
+        self.assertEqual(code, 200)
+        info = json.loads(body)
+        self.assertEqual(info["secret_fingerprint"], self.ts.secret_fingerprint())
+        self.assertNotIn(self.ts._secret().decode(), body)
+
     # ------------------------------------------------------------------ menu untouched
     def test_menu_is_untouched(self):
         if self.menu_before is None:

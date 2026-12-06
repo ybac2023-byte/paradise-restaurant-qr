@@ -144,6 +144,13 @@ def init_db():
 
 init_db()
 
+if os.environ.get("RENDER") and ts.secret_source() != "env":
+    print(
+        "WARNING: PARADISE_QR_SECRET is not set on this Render service - a random secret is in use, "
+        "so every printed table QR code will be refused (403). Set it in Render > Environment.",
+        flush=True,
+    )
+
 
 # ---------- Pydantic Models ----------
 
@@ -613,6 +620,18 @@ def _table_info(n: int) -> dict:
         "version": ts.table_version(n),
         "path": ts.table_path(n),
         "url": ts.table_url(n),
+    }
+
+
+@app.get("/api/health/qr")
+def qr_health():
+    """Public, secret-free diagnostics: compare `secret_fingerprint` with
+    `python3 table_security.py` on the machine that printed the QR cards."""
+    return {
+        "secret_source": ts.secret_source(),
+        "secret_fingerprint": ts.secret_fingerprint(),
+        "rotated_tables": ts.versions_env_string(),
+        "tables": [ts.TABLE_MIN, ts.TABLE_MAX],
     }
 
 

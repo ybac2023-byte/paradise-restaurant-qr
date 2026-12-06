@@ -37,7 +37,7 @@ TOKEN_LEN = 32
 _TOKEN_RE = re.compile(r"^[0-9a-f]{%d}$" % TOKEN_LEN)
 
 _lock = threading.RLock()
-_cache: dict = {"mtime": None, "data": None}
+_cache: dict = {"mtime": None, "data": None, "generated": False}
 
 
 # ---------------------------------------------------------------- file storage
@@ -72,10 +72,11 @@ def _file_data() -> dict:
         if _cache["data"] is None or mtime != _cache["mtime"]:
             data = _read_file()
             changed = False
-            if not os.environ.get("PARADISE_QR_SECRET") and not data.get("qr_secret"):
+            if not _env("PARADISE_QR_SECRET") and not data.get("qr_secret"):
                 data["qr_secret"] = secrets.token_hex(32)
+                _cache["generated"] = True  # nobody's printed QR cards can match this one
                 changed = True
-            if not os.environ.get("PARADISE_STAFF_KEY") and not data.get("staff_key"):
+            if not _env("PARADISE_STAFF_KEY") and not data.get("staff_key"):
                 data["staff_key"] = secrets.token_urlsafe(24)
                 changed = True
             if not isinstance(data.get("versions"), dict):
@@ -192,7 +193,32 @@ def set_version(n: int, version: int) -> None:
         _write_file(data)
 
 
+def secret_source() -> str:
+    """'env' (PARADISE_QR_SECRET), 'file' (table_secrets.json) or 'generated' (invented at startup)."""
+    if _env("PARADISE_QR_SECRET"):
+        return "env"
+    _file_data()
+    return "generated" if _cache["generated"] else "file"
+
+
+def secret_fingerprint() -> str:
+    """Short one-way hash of the QR secret: safe to publish, lets two machines compare secrets."""
+    return hashlib.sha256(b"paradise-fingerprint|" + _secret()).hexdigest()[:12]
+
+
 def versions_env_string() -> str:
     """Value to paste into Render's PARADISE_TABLE_VERSIONS so rotations survive restarts."""
     pairs = [(n, table_version(n)) for n in range(TABLE_MIN, TABLE_MAX + 1)]
     return ",".join(f"{n}:{v}" for n, v in pairs if v > 0)
+
+
+if __name__ == "__main__":
+    import sys
+
+    if "--print-secret" in sys.argv:
+        print(_secret().decode())
+    else:
+        print(f"secret source      : {secret_source()}")
+        print(f"secret fingerprint : {secret_fingerprint()}")
+        print(f"rotated tables     : {versions_env_string() or '(none)'}")
+        print(f"table 3 URL        : {table_url(3)}")
