@@ -102,6 +102,10 @@ def init_db():
     if count == 0:
         try:
             from seed_menu import FULL_PARADISE_MENU
+            # Importing seed_menu runs its own seeding script against DB_PATH; only
+            # insert here if that did not happen, otherwise every dish appears twice.
+            if cur.execute("SELECT COUNT(*) FROM menu_items").fetchone()[0]:
+                FULL_PARADISE_MENU = []
             for cat, name, desc, price in FULL_PARADISE_MENU:
                 cur.execute(
                     "INSERT INTO menu_items (category, name, description, price, image_url, available) VALUES (?, ?, ?, ?, '', 1)",

@@ -108,13 +108,17 @@ def _env_versions() -> dict[int, int]:
 
 
 # ---------------------------------------------------------------- public API
+def _env(name: str) -> str:
+    """Env value with pasted whitespace/quotes removed (common dashboard copy-paste slip)."""
+    return os.environ.get(name, "").strip().strip("'\"").strip()
+
+
 def _secret() -> bytes:
-    env = os.environ.get("PARADISE_QR_SECRET")
-    return (env or _file_data()["qr_secret"]).encode("utf-8")
+    return (_env("PARADISE_QR_SECRET") or _file_data()["qr_secret"]).encode("utf-8")
 
 
 def staff_key() -> str:
-    return os.environ.get("PARADISE_STAFF_KEY") or _file_data()["staff_key"]
+    return _env("PARADISE_STAFF_KEY") or _file_data()["staff_key"]
 
 
 def is_valid_table(n) -> bool:
